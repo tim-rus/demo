@@ -29,6 +29,10 @@ tasks:
     cmds:
       - uv run rag
 
+  build:runner:
+    cmds:
+      - docker build -f docker/runner.Dockerfile -t runner:latest ./runner
+
   dev:orchestrator:
     dir: ./orchestrator
     cmds:

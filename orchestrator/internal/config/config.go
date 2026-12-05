@@ -8,8 +8,9 @@ import (
 )
 
 const (
-	defaultWorkersMin  = 1
-	defaultWorkersMax  = 2
+	defaultWorkersMin = 1
+	defaultWorkersMax = 2
+	// defaultRunnerImage is built from docker/runner.Dockerfile.
 	defaultRunnerImage = "runner:latest"
 )
 
