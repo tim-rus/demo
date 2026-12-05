@@ -1,0 +1,15 @@
+data_dir: /vector-data
+
+sources:
+  demo_logs:
+    type: demo_logs
+    format: json
+    interval: 1
+
+sinks:
+  console:
+    inputs: [demo_logs]
+    type: console
+    target: stdout
+    encoding:
+      codec: json

@@ -5,6 +5,7 @@ services:
     env_file: .env
     volumes:
       - ./data/vector:/vector-data
+      - ./configs/vector.yaml:/etc/vector/vector.yaml:ro
     networks:
       - demo-net
 
