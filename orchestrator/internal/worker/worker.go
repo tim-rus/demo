@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/client"
@@ -118,15 +119,16 @@ func (m *Manager) Spin(ctx context.Context) error {
 	return nil
 }
 
-// Kill force-removes the runner container with the given ID.
+// Kill force-removes the runner container with the given ID. Accepts both the
+// full 64-character ID and a Docker-style short prefix.
 func (m *Manager) Kill(ctx context.Context, id string) error {
 	containers, err := m.list(ctx)
 	if err != nil {
 		return err
 	}
 	for _, c := range containers {
-		if c.ID == id {
-			if err := m.remove(ctx, id); err != nil {
+		if c.ID == id || strings.HasPrefix(c.ID, id) {
+			if err := m.remove(ctx, c.ID); err != nil {
 				return err
 			}
 			m.notify()
