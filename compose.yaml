@@ -14,6 +14,8 @@ services:
       context: ./runner
       dockerfile: ../docker/runner.Dockerfile
     container_name: runner
+    profiles:
+      - runner
     networks:
       - demo-net
 

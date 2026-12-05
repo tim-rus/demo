@@ -7,6 +7,7 @@ services:
       - ./data/vector:/vector-data
       - ./configs/vector.dev.yaml:/etc/vector/vector.yaml:ro
       - ./logs:/logs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - demo-dev-net
 
@@ -15,6 +16,8 @@ services:
       context: ./runner
       dockerfile: ../docker/runner.Dockerfile
     container_name: runner
+    profiles:
+      - runner
     networks:
       - demo-dev-net
 

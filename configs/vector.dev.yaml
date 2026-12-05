@@ -6,10 +6,15 @@ sources:
     include:
       - /logs/*.jsonl
     read_from: end
+  runner_logs:
+    type: docker_logs
+    include_containers:
+      - runner
+    auto_include_containers: false
 
 sinks:
   console:
-    inputs: [app_logs]
+    inputs: [app_logs, runner_logs]
     type: console
     target: stdout
     encoding:
