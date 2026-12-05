@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -19,6 +20,8 @@ import (
 	"orchestrator/internal/dispatcher"
 	v1connect "orchestrator/internal/gen/v1/v1connect"
 	"orchestrator/internal/worker"
+
+	"github.com/nats-io/nats.go"
 )
 
 func main() {
@@ -45,6 +48,13 @@ func run(ctx context.Context) error {
 		return err
 	}
 	defer manager.Close()
+
+	nc, err := nats.Connect(cfg.NatsURL, nats.MaxReconnects(-1), nats.ReconnectWait(2*time.Second))
+	if err != nil {
+		return fmt.Errorf("nats connect: %w", err)
+	}
+	defer nc.Close()
+	slog.Info("nats connected", "url", cfg.NatsURL)
 
 	if err := manager.Reconcile(ctx); err != nil {
 		return err

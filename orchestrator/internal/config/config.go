@@ -14,6 +14,7 @@ const (
 	defaultRunnerImage = "runner:latest"
 	defaultHost        = "localhost"
 	defaultPort        = 8084
+	defaultNatsURL     = "nats://localhost:4222"
 )
 
 // Config holds the orchestrator configuration.
@@ -23,6 +24,7 @@ type Config struct {
 	WorkersMin  int
 	WorkersMax  int
 	RunnerImage string
+	NatsURL     string
 }
 
 // Load reads the orchestrator configuration from the environment.
@@ -50,6 +52,11 @@ func Load() (Config, error) {
 		image = defaultRunnerImage
 	}
 
+	natsURL := strings.TrimSpace(os.Getenv("NATS_URL"))
+	if natsURL == "" {
+		natsURL = defaultNatsURL
+	}
+
 	host := strings.TrimSpace(os.Getenv("ORCHESTRATOR_HOST"))
 	if host == "" {
 		host = defaultHost
@@ -65,6 +72,7 @@ func Load() (Config, error) {
 		WorkersMin:  min,
 		WorkersMax:  max,
 		RunnerImage: image,
+		NatsURL:     natsURL,
 	}, nil
 }
 
