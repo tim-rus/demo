@@ -6,7 +6,6 @@ services:
     volumes:
       - ./data/vector:/vector-data
       - ./configs/vector.yaml:/etc/vector/vector.yaml:ro
-      - ./logs:/logs:ro
     networks:
       - demo-net
 

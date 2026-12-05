@@ -1,15 +1,14 @@
 data_dir: /vector-data
 
 sources:
-  app_logs:
-    type: file
-    include:
-      - /logs/*.jsonl
-    read_from: end
+  demo_logs:
+    type: demo_logs
+    format: json
+    interval: 1
 
 sinks:
   console:
-    inputs: [app_logs]
+    inputs: [demo_logs]
     type: console
     target: stdout
     encoding:
