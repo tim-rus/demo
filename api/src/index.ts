@@ -4,9 +4,11 @@ import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, connectNodeAdapter } from "@connectrpc/connect-node";
 import { GreetService } from "./gen/api/v1/greet_pb.js";
 import { RagService } from "./gen/api/v1/rag_pb.js";
+import { HelpdeskService } from "./gen/api/v1/helpdesk_pb.js";
 import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
+const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
 
 const orchestratorTransport = createConnectTransport({
   baseUrl: process.env.ORCHESTRATOR_URL ?? "http://localhost:8084",
@@ -22,6 +24,14 @@ const routes = (router: ConnectRouter) => {
     ping: async () => {
       const res = await fetch(`${ragUrl}/api/ping`);
       if (!res.ok) throw new Error(`rag ping failed: ${res.status}`);
+      const { timestamp } = (await res.json()) as { timestamp: string };
+      return { timestamp };
+    },
+  });
+  router.service(HelpdeskService, {
+    ping: async () => {
+      const res = await fetch(`${helpdeskUrl}/api/ping`);
+      if (!res.ok) throw new Error(`helpdesk ping failed: ${res.status}`);
       const { timestamp } = (await res.json()) as { timestamp: string };
       return { timestamp };
     },
