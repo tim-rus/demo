@@ -7,27 +7,7 @@ tasks:
       - buf generate
 
   dev:
-    silent: true
-    cmds:
-      - |
-        waitport() {
-          i=0
-          until curl -s -o /dev/null "http://localhost:$1"; do
-            i=$((i + 1))
-            if [ "$i" -gt 100 ]; then
-              echo "port $1 not ready" >&2
-              exit 1
-            fi
-            sleep 0.2
-          done
-        }
-
-        npm --prefix api run dev &
-        waitport 8082
-        npm --prefix ui run dev &
-        waitport 5173
-        npm --prefix admin run dev &
-        wait
+    deps: [dev:api, dev:ui, dev:admin]
 
   dev:api:
     dir: ./api
