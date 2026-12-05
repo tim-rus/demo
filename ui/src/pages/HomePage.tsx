@@ -4,6 +4,7 @@ import { useCounterStore } from "../stores/counter";
 import { greetClient } from "../lib/api";
 import { errAsync } from "../lib/errors";
 import { PingButton } from "../components/PingButton";
+import { HelpdeskPingButton } from "../components/HelpdeskPingButton";
 import { RunnersCard } from "../components/RunnersCard";
 
 export default function HomePage() {
@@ -41,6 +42,8 @@ export default function HomePage() {
       </div>
 
       <PingButton />
+
+      <HelpdeskPingButton />
 
       <RunnersCard />
     </div>
