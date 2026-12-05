@@ -6,8 +6,10 @@ Node + TypeScript API using ConnectRPC over `node:http`.
 
 ```sh
 npm install
-npm run gen    # regenerate src/gen from proto/ (buf CLI required)
 ```
+
+Proto codegen runs from the repo root with `buf generate` (buf CLI required).
+Generated code lives in `src/gen/` and is committed.
 
 ## Run
 
@@ -20,6 +22,6 @@ Server listens on `PORT` (default `8080`).
 
 ## Layout
 
-- `proto/` — protobuf sources
+- `../proto/` — protobuf sources
 - `src/gen/` — generated protobuf-es code (committed)
 - `src/index.ts` — ConnectRPC routes and HTTP server
