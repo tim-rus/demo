@@ -1,5 +1,0 @@
-http:
-  listenAddr: ":9428"
-
-storage:
-  path: /victoria-logs-data
