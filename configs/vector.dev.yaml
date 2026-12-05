@@ -10,7 +10,6 @@ sources:
     type: docker_logs
     include_containers:
       - runner
-    auto_include_containers: false
 
 sinks:
   console:
