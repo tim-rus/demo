@@ -6,6 +6,9 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+
+	"orchestrator/internal/config"
+	"orchestrator/internal/worker"
 )
 
 func main() {
@@ -22,6 +25,21 @@ func main() {
 }
 
 func run(ctx context.Context) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
+	manager, err := worker.New(cfg)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+
+	if err := manager.Reconcile(ctx); err != nil {
+		return err
+	}
+
 	<-ctx.Done()
 	return nil
 }
