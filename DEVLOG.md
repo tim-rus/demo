@@ -69,3 +69,11 @@ UI -> API -> ORCHESTRATOR связь через connectrpc.
 ### 06.12.2026 00:32
 
 Инициировал GENERATOR: go 1.27.4.
+
+---
+
+### 06.12.2026 00:50
+
+Инициировал HELPDESK: python 3.14 + uv + FastAPI + FastMCP.  
+
+Подключил API
