@@ -12,10 +12,14 @@ const (
 	defaultWorkersMax = 2
 	// defaultRunnerImage is built from docker/runner.Dockerfile.
 	defaultRunnerImage = "runner:latest"
+	defaultHost        = "localhost"
+	defaultPort        = 8084
 )
 
 // Config holds the orchestrator configuration.
 type Config struct {
+	Host        string
+	Port        int
 	WorkersMin  int
 	WorkersMax  int
 	RunnerImage string
@@ -46,7 +50,18 @@ func Load() (Config, error) {
 		image = defaultRunnerImage
 	}
 
+	host := strings.TrimSpace(os.Getenv("ORCHESTRATOR_HOST"))
+	if host == "" {
+		host = defaultHost
+	}
+	port, err := intEnv("ORCHESTRATOR_PORT", defaultPort)
+	if err != nil {
+		return Config{}, err
+	}
+
 	return Config{
+		Host:        host,
+		Port:        port,
 		WorkersMin:  min,
 		WorkersMax:  max,
 		RunnerImage: image,

@@ -3,8 +3,10 @@ module orchestrator
 go 1.27.4
 
 require (
+	connectrpc.com/connect/v2 v2.0.2
 	github.com/moby/moby/api v1.57.0
 	github.com/moby/moby/client v0.6.3
+	google.golang.org/protobuf v1.36.11
 )
 
 require (

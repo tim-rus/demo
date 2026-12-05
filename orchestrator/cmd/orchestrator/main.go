@@ -2,13 +2,22 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"net"
+	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+
 	"orchestrator/internal/config"
+	"orchestrator/internal/dispatcher"
+	v1connect "orchestrator/internal/gen/v1/v1connect"
 	"orchestrator/internal/worker"
 )
 
@@ -41,10 +50,41 @@ func run(ctx context.Context) error {
 		return err
 	}
 
-	<-ctx.Done()
-	stopCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	mux := http.NewServeMux()
+	server := connect.NewServer()
+	v1connect.RegisterDispatcherHandler(server, dispatcher.New(manager))
+	connecthttp.Mount(mux, server)
+
+	addr := net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port))
+	srv := &http.Server{
+		Addr:    addr,
+		Handler: mux,
+	}
+	errCh := make(chan error, 1)
+	go func() {
+		slog.Info("orchestrator listening", "addr", addr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+	}()
+
+	select {
+	case err := <-errCh:
+		stopCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if stopErr := manager.StopAll(stopCtx); stopErr != nil {
+			return errors.Join(err, stopErr)
+		}
+		return err
+	case <-ctx.Done():
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if err := manager.StopAll(stopCtx); err != nil {
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return err
+	}
+	if err := manager.StopAll(shutdownCtx); err != nil {
 		return err
 	}
 	return nil

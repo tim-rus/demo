@@ -21,6 +21,7 @@ const (
 type Manager struct {
 	client *client.Client
 	config config.Config
+	watch  chan struct{}
 }
 
 // New creates a worker manager backed by the Docker SDK.
@@ -29,12 +30,24 @@ func New(cfg config.Config) (*Manager, error) {
 	if err != nil {
 		return nil, fmt.Errorf("create docker client: %w", err)
 	}
-	return &Manager{client: cli, config: cfg}, nil
+	return &Manager{
+		client: cli,
+		config: cfg,
+		watch:  make(chan struct{}, 1),
+	}, nil
 }
 
 // Close releases the Docker client resources.
 func (m *Manager) Close() error {
 	return m.client.Close()
+}
+
+// notify wakes Monitor streams after a state change.
+func (m *Manager) notify() {
+	select {
+	case m.watch <- struct{}{}:
+	default:
+	}
 }
 
 // StopAll stops all managed runner containers.
@@ -89,7 +102,74 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 		}
 	}
 
+	m.notify()
 	return nil
+}
+
+// Spin starts a new runner container.
+func (m *Manager) Spin(ctx context.Context) error {
+	if err := m.enforceMax(ctx); err != nil {
+		return err
+	}
+	if err := m.start(ctx); err != nil {
+		return err
+	}
+	m.notify()
+	return nil
+}
+
+// Kill force-removes the runner container with the given ID.
+func (m *Manager) Kill(ctx context.Context, id string) error {
+	containers, err := m.list(ctx)
+	if err != nil {
+		return err
+	}
+	for _, c := range containers {
+		if c.ID == id {
+			if err := m.remove(ctx, id); err != nil {
+				return err
+			}
+			m.notify()
+			return nil
+		}
+	}
+	return fmt.Errorf("runner container %s not found", id)
+}
+
+// enforceMax removes the oldest managed runners beyond WorkersMax.
+func (m *Manager) enforceMax(ctx context.Context) error {
+	containers, err := m.list(ctx)
+	if err != nil {
+		return err
+	}
+	running := make([]container.Summary, 0, len(containers))
+	for _, c := range containers {
+		if c.State == container.StateRunning {
+			running = append(running, c)
+		}
+	}
+	if len(running) < m.config.WorkersMax {
+		return nil
+	}
+	for _, excess := range running[:len(running)-m.config.WorkersMax+1] {
+		if err := m.remove(ctx, excess.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Status returns the ID and state of each managed runner container.
+func (m *Manager) Status(ctx context.Context) ([]container.Summary, error) {
+	return m.list(ctx)
+}
+
+// WaitForChange blocks until a state change happens or ctx is done.
+func (m *Manager) WaitForChange(ctx context.Context) {
+	select {
+	case <-m.watch:
+	case <-ctx.Done():
+	}
 }
 
 func (m *Manager) list(ctx context.Context) ([]container.Summary, error) {
@@ -137,4 +217,9 @@ func (m *Manager) remove(ctx context.Context, id string) error {
 	}
 	slog.Info("removed runner container", "id", id)
 	return nil
+}
+
+// Notify marks the closing channel; used by tests to wake WaitForChange.
+func (m *Manager) Notify() {
+	m.notify()
 }
