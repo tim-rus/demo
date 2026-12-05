@@ -12,8 +12,12 @@ tasks:
       - buf lint --config buf.api.yaml
       - buf lint --config buf.orchestrator.yaml
 
+  build:runner:
+    cmds:
+      - docker build -f docker/runner.Dockerfile -t runner:latest ./runner
+
   dev:
-    deps: [dev:api, dev:ui, dev:admin, dev:rag, dev:orchestrator]
+    deps: [dev:orchestrator, dev:api, dev:ui, dev:admin, dev:rag, dev:generator]
 
   dev:api:
     dir: ./api
@@ -35,11 +39,12 @@ tasks:
     cmds:
       - uv run rag
 
-  build:runner:
-    cmds:
-      - docker build -f docker/runner.Dockerfile -t runner:latest ./runner
-
   dev:orchestrator:
     dir: ./orchestrator
     cmds:
       - go run ./cmd/orchestrator
+
+  dev:generator:
+    dir: ./generator
+    cmds:
+      - go run ./cmd/generator
