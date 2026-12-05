@@ -4,7 +4,7 @@ services:
     container_name: vector
     env_file: .env.dev
     volumes:
-      - ./data/vector:/data/vector
+      - ./data/vector:/vector-data
     networks:
       - demo-dev-net
 
