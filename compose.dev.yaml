@@ -10,6 +10,14 @@ services:
     networks:
       - demo-dev-net
 
+  runner:
+    build:
+      context: ./runner
+      dockerfile: ../docker/runner.Dockerfile
+    container_name: runner
+    networks:
+      - demo-dev-net
+
 networks:
   demo-dev-net:
     driver: bridge
