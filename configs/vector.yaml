@@ -15,7 +15,5 @@ sinks:
       codec: json
   victoria_logs:
     inputs: [runner_logs]
-    type: http
-    endpoint: http://victoria-logs:9428/insert/jsonline
-    encoding:
-      codec: json
+    type: elasticsearch
+    endpoint: http://victoria-logs:9428
