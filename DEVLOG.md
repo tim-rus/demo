@@ -37,3 +37,11 @@
 Инициировал API: node(ts) + connectrpc сервис.  
 
 Подключил UI и ADMIN.
+
+---
+
+### 05.12.2026 17:25
+
+Инициировал RAG: python 3.14 + uv + FastAPI + FastMCP.  
+
+Подключил API.
