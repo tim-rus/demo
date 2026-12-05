@@ -2,10 +2,13 @@ import { createServer } from "node:http";
 import type { ConnectRouter } from "@connectrpc/connect";
 import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, connectNodeAdapter } from "@connectrpc/connect-node";
+import pino from "pino";
 import { GreetService } from "./gen/api/v1/greet_pb.js";
 import { RagService } from "./gen/api/v1/rag_pb.js";
 import { HelpdeskService } from "./gen/api/v1/helpdesk_pb.js";
 import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
+
+const logger = pino({ name: "api" });
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
 const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
@@ -63,5 +66,5 @@ createServer((req, res) => {
 
   handler(req, res);
 }).listen(port, host, () => {
-  console.log(`api listening on http://${host}:${port}`);
+  logger.info({ host, port }, "api listening");
 });
