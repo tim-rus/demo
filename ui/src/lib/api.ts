@@ -1,7 +1,7 @@
 import { createClient } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { GreetService } from "../gen/api/v1/greet_pb";
-import { PingService } from "../gen/api/v1/ping_pb";
+import { RagService } from "../gen/api/v1/rag_pb";
 import { Dispatcher } from "../gen/orchestrator/v1/dispatcher_pb";
 
 const transport = createConnectTransport({
@@ -9,5 +9,5 @@ const transport = createConnectTransport({
 });
 
 export const greetClient = createClient(GreetService, transport);
-export const pingClient = createClient(PingService, transport);
+export const pingClient = createClient(RagService, transport);
 export const dispatcherClient = createClient(Dispatcher, transport);

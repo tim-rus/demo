@@ -3,7 +3,7 @@ import type { ConnectRouter } from "@connectrpc/connect";
 import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, connectNodeAdapter } from "@connectrpc/connect-node";
 import { GreetService } from "./gen/api/v1/greet_pb.js";
-import { PingService } from "./gen/api/v1/ping_pb.js";
+import { RagService } from "./gen/api/v1/rag_pb.js";
 import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
@@ -17,7 +17,7 @@ const routes = (router: ConnectRouter) => {
   router.service(GreetService, {
     greet: ({ name }) => ({ greeting: `Hello, ${name || "world"}` }),
   });
-  router.service(PingService, {
+  router.service(RagService, {
     ping: async () => {
       const res = await fetch(`${ragUrl}/api/ping`);
       if (!res.ok) throw new Error(`rag ping failed: ${res.status}`);
