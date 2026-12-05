@@ -77,3 +77,13 @@ UI -> API -> ORCHESTRATOR связь через connectrpc.
 Инициировал HELPDESK: python 3.14 + uv + FastAPI + FastMCP.  
 
 Подключил API
+
+---
+
+### 06.12.2026 03:53
+
+Добавил docker compose, `vector` и `victoria logs`.  
+
+В dev режиме логи с сервисов идут в ./logs (кроме runner'ов, они через докер идут), затем в vector, оттуда в victoria.  
+
+В проде все будет идти из докера. Для этого надо добавить докер-файлы и compose обновить, но это чуть позже.
