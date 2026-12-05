@@ -1,5 +1,5 @@
 todo:
-- add config to generator and runner
+- add config to generator, orchestrator and runner
 - vector config
 - victoria config
 - remove all *_url from envs
