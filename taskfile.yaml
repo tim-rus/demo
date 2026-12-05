@@ -1,3 +1,13 @@
 version: 3
 
 tasks:
+
+  gen:
+    cmds:
+      - buf generate
+
+  dev:api:
+    dir: ./api
+    deps: [gen]
+    cmds:
+      - npm run build && npm run start
