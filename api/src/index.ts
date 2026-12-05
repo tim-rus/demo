@@ -10,13 +10,18 @@ import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
 import { QueueService } from "./gen/api/v1/queue_pb.js";
 import { connectNats } from "./nats.js";
 import { queueServiceImpl } from "./queue.js";
+import { errAsync } from "./lib/errors.js";
 
 const logger = pino({ name: "api", formatters: { level: (label) => ({ level: label }) } });
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
 const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
 
-connectNats().catch(() => {});
+const [, natsErr] = await errAsync(connectNats());
+if (natsErr) {
+  logger.error({ err: natsErr }, "nats connect failed at startup");
+  process.exit(1);
+}
 
 const orchestratorTransport = createConnectTransport({
   baseUrl: process.env.ORCHESTRATOR_URL ?? "http://localhost:8084",
