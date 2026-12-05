@@ -21,6 +21,17 @@ services:
     networks:
       - demo-dev-net
 
+  nats:
+    image: nats:2-alpine
+    container_name: nats
+    command: ["-js", "-sd", "/data"]
+    ports:
+      - "4222:4222"
+    volumes:
+      - ./data/nats:/data
+    networks:
+      - demo-dev-net
+
   runner:
     build:
       context: ./runner
