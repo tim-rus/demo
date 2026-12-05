@@ -37,6 +37,8 @@ services:
       context: ./runner
       dockerfile: ../docker/runner.Dockerfile
     container_name: runner
+    environment:
+      NATS_URL: nats://nats:4222
     profiles:
       - runner
     networks:
