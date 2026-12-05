@@ -3,7 +3,7 @@ import { Button } from "./ui/button";
 import { pingClient } from "../lib/api";
 import { errAsync } from "../lib/errors";
 
-export function PingButton() {
+export function RagPingButton() {
   const [timestamp, setTimestamp] = useState("");
   const [error, setError] = useState("");
 

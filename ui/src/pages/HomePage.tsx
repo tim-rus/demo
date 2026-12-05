@@ -3,7 +3,7 @@ import { Button } from "../components/ui/button";
 import { useCounterStore } from "../stores/counter";
 import { greetClient } from "../lib/api";
 import { errAsync } from "../lib/errors";
-import { PingButton } from "../components/PingButton";
+import { RagPingButton } from "../components/RagPingButton";
 import { HelpdeskPingButton } from "../components/HelpdeskPingButton";
 import { RunnersCard } from "../components/RunnersCard";
 
@@ -41,7 +41,7 @@ export default function HomePage() {
         {error}
       </div>
 
-      <PingButton />
+      <RagPingButton />
 
       <HelpdeskPingButton />
 
