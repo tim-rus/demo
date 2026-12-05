@@ -15,16 +15,12 @@ sources:
       - runner
 
 transforms:
-  parse_app:
-    inputs: [app_logs]
-    type: json_parser
-    drop_invalid: true
-    field: message
-
   remap_app:
-    inputs: [parse_app]
+    inputs: [app_logs]
     type: remap
     source: |
+      parsed = parse_json(.message) ?? {}
+      . = merge(., parsed)
       .service = match(.file) {
         r".*/api\.jsonl" => "api",
         r".*/orchestrator\.jsonl" => "orchestrator",
@@ -43,16 +39,12 @@ transforms:
         }
       }
 
-  parse_runner:
-    inputs: [runner_logs]
-    type: json_parser
-    drop_invalid: true
-    field: message
-
   remap_runner:
-    inputs: [parse_runner]
+    inputs: [runner_logs]
     type: remap
     source: |
+      parsed = parse_json(.message) ?? {}
+      . = merge(., parsed)
       .service = "runner"
       .timestamp = .time ?? now()
       .level = .level ?? "INFO"

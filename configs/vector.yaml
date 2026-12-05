@@ -7,16 +7,12 @@ sources:
       - runner
 
 transforms:
-  parse_runner:
-    inputs: [runner_logs]
-    type: json_parser
-    drop_invalid: true
-    field: message
-
   remap_runner:
-    inputs: [parse_runner]
+    inputs: [runner_logs]
     type: remap
     source: |
+      parsed = parse_json(.message) ?? {}
+      . = merge(., parsed)
       .service = "runner"
       .timestamp = .time ?? now()
       .level = .level ?? "INFO"
