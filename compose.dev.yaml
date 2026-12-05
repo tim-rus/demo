@@ -13,6 +13,8 @@ services:
   victoria-logs:
     image: victoriametrics/victoria-logs:v1.54.0
     container_name: victoria-logs
+    environment:
+      VL_storageDataPath: /victoria-logs-data
     ports:
       - "9428:9428"
     volumes:
