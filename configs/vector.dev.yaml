@@ -14,9 +14,59 @@ sources:
     include_containers:
       - runner
 
+transforms:
+  parse_app:
+    inputs: [app_logs]
+    type: json_parser
+    drop_invalid: true
+    field: message
+
+  remap_app:
+    inputs: [parse_app]
+    type: remap
+    source: |
+      .service = match(.file) {
+        r".*/api\.jsonl" => "api",
+        r".*/orchestrator\.jsonl" => "orchestrator",
+        r".*/rag\.jsonl" => "rag",
+        r".*/helpdesk\.jsonl" => "helpdesk",
+        r".*/runner\.jsonl" => "runner",
+        _ => "unknown",
+      }
+      .timestamp = .time ?? .timestamp ?? now()
+      .level = .level ?? "INFO"
+      .message = .msg ?? .message ?? ""
+      for_each(keys(.)) -> |key| {
+        if key != "service" && key != "timestamp" && key != "level" && key != "message" {
+          ."*.#{key}" = .[key]
+          del(.[key])
+        }
+      }
+
+  parse_runner:
+    inputs: [runner_logs]
+    type: json_parser
+    drop_invalid: true
+    field: message
+
+  remap_runner:
+    inputs: [parse_runner]
+    type: remap
+    source: |
+      .service = "runner"
+      .timestamp = .time ?? now()
+      .level = .level ?? "INFO"
+      .message = .msg ?? .message ?? ""
+      for_each(keys(.)) -> |key| {
+        if key != "service" && key != "timestamp" && key != "level" && key != "message" {
+          ."*.#{key}" = .[key]
+          del(.[key])
+        }
+      }
+
 sinks:
   victoria_logs:
-    inputs: [app_logs, runner_logs]
+    inputs: [remap_app, remap_runner]
     type: elasticsearch
     endpoints:
       - http://victoria-logs:9428/insert/elasticsearch/
