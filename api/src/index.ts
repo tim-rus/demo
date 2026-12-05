@@ -10,6 +10,7 @@ const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
 
 const orchestratorTransport = createConnectTransport({
   baseUrl: process.env.ORCHESTRATOR_URL ?? "http://localhost:8084",
+  httpVersion: "2",
 });
 export const dispatcherClient = createClient(Dispatcher, orchestratorTransport);
 
