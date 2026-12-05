@@ -28,3 +28,8 @@ tasks:
     dir: ./rag
     cmds:
       - uv run rag
+
+  dev:orchestrator:
+    dir: ./orchestrator
+    cmds:
+      - go run ./cmd/orchestrator
