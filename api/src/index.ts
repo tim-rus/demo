@@ -7,11 +7,14 @@ import { GreetService } from "./gen/api/v1/greet_pb.js";
 import { RagService } from "./gen/api/v1/rag_pb.js";
 import { HelpdeskService } from "./gen/api/v1/helpdesk_pb.js";
 import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
+import { connectNats } from "./nats.js";
 
 const logger = pino({ name: "api", formatters: { level: (label) => ({ level: label }) } });
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
 const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
+
+connectNats().catch(() => {});
 
 const orchestratorTransport = createConnectTransport({
   baseUrl: process.env.ORCHESTRATOR_URL ?? "http://localhost:8084",

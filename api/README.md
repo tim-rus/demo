@@ -19,6 +19,7 @@ npm run build && npm start
 ```
 
 Server listens on `API_HOST` (default `localhost`) and `API_PORT` (default `8082`).
+Connects to NATS on `NATS_URL` (default `nats://localhost:4222`); JetStream service in `compose.yaml`.
 
 ## Layout
 
