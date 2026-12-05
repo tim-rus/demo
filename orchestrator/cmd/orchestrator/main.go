@@ -1,17 +1,23 @@
-package orchestrator
+package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
+	"os/signal"
 )
 
 func main() {
-	if err := run(); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
+	if err := run(ctx); err != nil {
 		slog.Error("app failed", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(ctx context.Context) error {
+	<-ctx.Done()
 	return nil
 }
