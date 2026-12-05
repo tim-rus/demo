@@ -19,42 +19,23 @@ transforms:
     inputs: [app_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) || {}
+      parsed = parse_json(.message) ?? {}
       . = merge!(., parsed)
-      .service = match(.file) {
-        r".*/api.jsonl" => "api",
-        r".*/orchestrator.jsonl" => "orchestrator",
-        r".*/rag.jsonl" => "rag",
-        r".*/helpdesk.jsonl" => "helpdesk",
-        r".*/runner.jsonl" => "runner",
-        _ => "unknown",
-      }
+      .service = if contains(string!(.file), "api.jsonl") { "api" } else if contains(string!(.file), "orchestrator.jsonl") { "orchestrator" } else if contains(string!(.file), "rag.jsonl") { "rag" } else if contains(string!(.file), "helpdesk.jsonl") { "helpdesk" } else if contains(string!(.file), "runner.jsonl") { "runner" } else { "unknown" }
       .timestamp = .time || .timestamp || now()
       .level = .level || "INFO"
       .message = .msg || .message || ""
-      for_each(keys(.)) -> |key| {
-        if key != "service" && key != "timestamp" && key != "level" && key != "message" {
-          . = set!(., [sprintf("*.%s", [key])], .[key])
-          . = omit(., [key])
-        }
-      }
 
   remap_runner:
     inputs: [runner_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) || {}
+      parsed = parse_json(.message) ?? {}
       . = merge!(., parsed)
       .service = "runner"
       .timestamp = .time || now()
       .level = .level || "INFO"
       .message = .msg || .message || ""
-      for_each(keys(.)) -> |key| {
-        if key != "service" && key != "timestamp" && key != "level" && key != "message" {
-          . = set!(., [sprintf("*.%s", [key])], .[key])
-          . = omit(., [key])
-        }
-      }
 
 sinks:
   victoria_logs:

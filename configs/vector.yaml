@@ -11,18 +11,12 @@ transforms:
     inputs: [runner_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) || {}
+      parsed = parse_json(.message) ?? {}
       . = merge!(., parsed)
       .service = "runner"
       .timestamp = .time || now()
       .level = .level || "INFO"
       .message = .msg || .message || ""
-      for_each(keys(.)) -> |key| {
-        if key != "service" && key != "timestamp" && key != "level" && key != "message" {
-          . = set!(., [sprintf("*.%s", [key])], .[key])
-          . = omit(., [key])
-        }
-      }
 
 sinks:
   victoria_logs:
