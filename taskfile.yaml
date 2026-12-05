@@ -7,19 +7,27 @@ tasks:
       - buf generate
 
   dev:
-    deps: [dev:api, dev:ui, dev:admin]
+    cmds:
+      - task: dev:api
+        background: true
+      - task: dev:ui
+        background: true
+      - task: dev:admin
+        background: true
+      - wait
+      - 'echo "dev: all services running"'
 
   dev:api:
     dir: ./api
     cmds:
-      - npm run dev
+      - exec npm run dev
 
   dev:ui:
     dir: ./ui
     cmds:
-      - npm run dev
+      - exec npm run dev
 
   dev:admin:
     dir: ./admin
     cmds:
-      - npm run dev
+      - exec npm run dev
