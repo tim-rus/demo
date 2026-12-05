@@ -1,6 +1,6 @@
 services:
   vector:
-    image: timberio/vector:0.46.0-alpine
+    image: timberio/vector:0.62.0-debian
     container_name: vector
     volumes:
       - ./data/vector:/vector-data
@@ -11,7 +11,7 @@ services:
       - demo-dev-net
 
   victoria-logs:
-    image: victoriametrics/victoria-logs:latest
+    image: victoriametrics/victoria-logs:v1.54.0
     container_name: victoria-logs
     networks:
       - demo-dev-net
