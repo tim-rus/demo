@@ -11,6 +11,22 @@ const routes = (router: ConnectRouter) =>
 const host = process.env.API_HOST ?? "localhost";
 const port = Number(process.env.API_PORT ?? 8082);
 
-createServer(connectNodeAdapter({ routes })).listen(port, host, () => {
+const handler = connectNodeAdapter({ routes });
+
+createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    req.headers["access-control-request-headers"] ?? "Content-Type, Connect-Protocol-Version",
+  );
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204).end();
+    return;
+  }
+
+  handler(req, res);
+}).listen(port, host, () => {
   console.log(`api listening on http://${host}:${port}`);
 });
