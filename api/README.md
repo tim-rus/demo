@@ -18,7 +18,7 @@ npm run dev    # watch mode
 npm run build && npm start
 ```
 
-Server listens on `PORT` (default `8080`).
+Server listens on `API_HOST` (default `localhost`) and `API_PORT` (default `8082`).
 
 ## Layout
 

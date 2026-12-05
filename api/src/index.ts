@@ -8,8 +8,9 @@ const routes = (router: ConnectRouter) =>
     greet: ({ name }) => ({ greeting: `Hello, ${name || "world"}` }),
   });
 
-const port = Number(process.env.PORT ?? 8080);
+const host = process.env.API_HOST ?? "localhost";
+const port = Number(process.env.API_PORT ?? 8082);
 
-createServer(connectNodeAdapter({ routes })).listen(port, () => {
-  console.log(`api listening on http://localhost:${port}`);
+createServer(connectNodeAdapter({ routes })).listen(port, host, () => {
+  console.log(`api listening on http://${host}:${port}`);
 });
