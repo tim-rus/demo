@@ -52,19 +52,19 @@ tasks:
   up:
     dir: .
     cmds:
-      - docker compose --env-file .env -f compose.yaml up
+      - docker compose -f compose.yaml up
 
   down:
     dir: .
     cmds:
-      - docker compose --env-file .env -f compose.yaml down
+      - docker compose -f compose.yaml down
 
   dev:up:
     dir: .
     cmds:
-      - docker compose --env-file .env.dev -f compose.dev.yaml up
+      - docker compose -f compose.dev.yaml up
 
   dev:down:
     dir: .
     cmds:
-      - docker compose --env-file .env.dev -f compose.dev.yaml down
+      - docker compose -f compose.dev.yaml down

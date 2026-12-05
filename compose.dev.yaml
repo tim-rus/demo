@@ -2,7 +2,6 @@ services:
   vector:
     image: timberio/vector:0.46-alpine
     container_name: vector
-    env_file: .env.dev
     volumes:
       - ./data/vector:/vector-data
       - ./configs/vector.dev.yaml:/etc/vector/vector.yaml:ro
