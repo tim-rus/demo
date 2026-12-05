@@ -23,3 +23,9 @@
 ### 05.12.2026 15:23
 
 Инициировал UI: react(ts), zustand, router, tailwindcss, shadcn
+
+---
+
+### 05.12.2026 16:06
+
+Инициировал ADMIN: vue(ts), pinia, router, tailwindcss, shadcn
