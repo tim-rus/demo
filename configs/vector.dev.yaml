@@ -19,23 +19,23 @@ transforms:
     inputs: [app_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) ?? {}
-      . = merge(., parsed)
+      parsed = parse_json(.message) || {}
+      . = merge!(., parsed)
       .service = match(.file) {
-        r".*/api\.jsonl" => "api",
-        r".*/orchestrator\.jsonl" => "orchestrator",
-        r".*/rag\.jsonl" => "rag",
-        r".*/helpdesk\.jsonl" => "helpdesk",
-        r".*/runner\.jsonl" => "runner",
+        r".*/api.jsonl" => "api",
+        r".*/orchestrator.jsonl" => "orchestrator",
+        r".*/rag.jsonl" => "rag",
+        r".*/helpdesk.jsonl" => "helpdesk",
+        r".*/runner.jsonl" => "runner",
         _ => "unknown",
       }
-      .timestamp = .time ?? .timestamp ?? now()
-      .level = .level ?? "INFO"
-      .message = .msg ?? .message ?? ""
+      .timestamp = .time || .timestamp || now()
+      .level = .level || "INFO"
+      .message = .msg || .message || ""
       for_each(keys(.)) -> |key| {
         if key != "service" && key != "timestamp" && key != "level" && key != "message" {
-          ."*.#{key}" = .[key]
-          del(.[key])
+          . = set!(., [sprintf("*.%s", [key])], .[key])
+          . = omit(., [key])
         }
       }
 
@@ -43,16 +43,16 @@ transforms:
     inputs: [runner_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) ?? {}
-      . = merge(., parsed)
+      parsed = parse_json(.message) || {}
+      . = merge!(., parsed)
       .service = "runner"
-      .timestamp = .time ?? now()
-      .level = .level ?? "INFO"
-      .message = .msg ?? .message ?? ""
+      .timestamp = .time || now()
+      .level = .level || "INFO"
+      .message = .msg || .message || ""
       for_each(keys(.)) -> |key| {
         if key != "service" && key != "timestamp" && key != "level" && key != "message" {
-          ."*.#{key}" = .[key]
-          del(.[key])
+          . = set!(., [sprintf("*.%s", [key])], .[key])
+          . = omit(., [key])
         }
       }
 

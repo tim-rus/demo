@@ -11,16 +11,16 @@ transforms:
     inputs: [runner_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) ?? {}
-      . = merge(., parsed)
+      parsed = parse_json(.message) || {}
+      . = merge!(., parsed)
       .service = "runner"
-      .timestamp = .time ?? now()
-      .level = .level ?? "INFO"
-      .message = .msg ?? .message ?? ""
+      .timestamp = .time || now()
+      .level = .level || "INFO"
+      .message = .msg || .message || ""
       for_each(keys(.)) -> |key| {
         if key != "service" && key != "timestamp" && key != "level" && key != "message" {
-          ."*.#{key}" = .[key]
-          del(.[key])
+          . = set!(., [sprintf("*.%s", [key])], .[key])
+          . = omit(., [key])
         }
       }
 
