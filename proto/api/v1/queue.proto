@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package api.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service QueueService {
+  rpc Sub(SubRequest) returns (stream MessageResponse) {}
+}
+
+message SubRequest {}
+
+message MessageResponse {
+  google.protobuf.Timestamp timestamp = 1;
+  string service_name = 2;
+}
