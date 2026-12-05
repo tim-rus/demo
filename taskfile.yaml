@@ -7,27 +7,39 @@ tasks:
       - buf generate
 
   dev:
+    silent: true
     cmds:
-      - task: dev:api
-        background: true
-      - task: dev:ui
-        background: true
-      - task: dev:admin
-        background: true
-      - wait
-      - 'echo "dev: all services running"'
+      - |
+        waitport() {
+          i=0
+          until curl -s -o /dev/null "http://localhost:$1"; do
+            i=$((i + 1))
+            if [ "$i" -gt 100 ]; then
+              echo "port $1 not ready" >&2
+              exit 1
+            fi
+            sleep 0.2
+          done
+        }
+
+        npm --prefix api run dev &
+        waitport 8082
+        npm --prefix ui run dev &
+        waitport 5173
+        npm --prefix admin run dev &
+        wait
 
   dev:api:
     dir: ./api
     cmds:
-      - exec npm run dev
+      - npm run dev
 
   dev:ui:
     dir: ./ui
     cmds:
-      - exec npm run dev
+      - npm run dev
 
   dev:admin:
     dir: ./admin
     cmds:
-      - exec npm run dev
+      - npm run dev
