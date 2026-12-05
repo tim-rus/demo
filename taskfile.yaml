@@ -7,8 +7,13 @@ tasks:
       - buf generate proto/api --template buf.api.gen.yaml
       - buf generate proto/orchestrator --template buf.orchestrator.gen.yaml
 
+  lint:
+    cmds:
+      - buf lint --config buf.api.yaml
+      - buf lint --config buf.orchestrator.yaml
+
   dev:
-    deps: [dev:api, dev:ui, dev:admin, dev:rag]
+    deps: [dev:api, dev:ui, dev:admin, dev:rag, dev:orchestrator]
 
   dev:api:
     dir: ./api
