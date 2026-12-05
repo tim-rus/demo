@@ -48,3 +48,23 @@ tasks:
     dir: ./generator
     cmds:
       - mkdir -p ../logs && go run ./cmd/generator | tee ../logs/generator.jsonl
+
+  up:
+    dir: .
+    cmds:
+      - docker compose --env-file .env -f compose.yaml up
+
+  down:
+    dir: .
+    cmds:
+      - docker compose --env-file .env -f compose.yaml down
+
+  dev:up:
+    dir: .
+    cmds:
+      - docker compose --env-file .env.dev -f compose.dev.yaml up
+
+  dev:down:
+    dir: .
+    cmds:
+      - docker compose --env-file .env.dev -f compose.dev.yaml down
