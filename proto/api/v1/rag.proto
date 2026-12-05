@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package api.v1;
 
-service PingService {
+service RagService {
   rpc Ping(PingRequest) returns (PingResponse) {}
 }
 
