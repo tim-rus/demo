@@ -2,11 +2,23 @@ import { createServer } from "node:http";
 import type { ConnectRouter } from "@connectrpc/connect";
 import { connectNodeAdapter } from "@connectrpc/connect-node";
 import { GreetService } from "./gen/api/v1/greet_pb.js";
+import { PingService } from "./gen/api/v1/ping_pb.js";
 
-const routes = (router: ConnectRouter) =>
+const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
+
+const routes = (router: ConnectRouter) => {
   router.service(GreetService, {
     greet: ({ name }) => ({ greeting: `Hello, ${name || "world"}` }),
   });
+  router.service(PingService, {
+    ping: async () => {
+      const res = await fetch(`${ragUrl}/api/ping`);
+      if (!res.ok) throw new Error(`rag ping failed: ${res.status}`);
+      const { timestamp } = (await res.json()) as { timestamp: string };
+      return { timestamp };
+    },
+  });
+};
 
 const host = process.env.API_HOST ?? "localhost";
 const port = Number(process.env.API_PORT ?? 8082);
