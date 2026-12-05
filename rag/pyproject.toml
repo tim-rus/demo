@@ -7,10 +7,14 @@ authors = [
     { name = "Tim Rus", email = "128062707+tim-rus@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.1",
+    "fastmcp>=4.2.7",
+    "uvicorn>=0.55.0",
+]
 
 [project.scripts]
-rag = "rag:main"
+rag = "rag.server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
