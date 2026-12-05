@@ -12,30 +12,21 @@ import (
 const shutdownTimeout = 5 * time.Second
 
 func main() {
-	if err := app(); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	if err := run(ctx); err != nil {
 		slog.Error("app failed", "error", err)
 		os.Exit(1)
 	}
 }
 
-func app() error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
-	err := run(ctx)
+func run(ctx context.Context) error {
+	<-ctx.Done()
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
-	if shutdownErr := shutdown(shutdownCtx); shutdownErr != nil {
-		slog.Error("shutdown failed", "error", shutdownErr)
-	}
-
-	return err
-}
-
-func run(ctx context.Context) error {
-	<-ctx.Done()
-	return nil
+	return shutdown(shutdownCtx)
 }
 
 func shutdown(ctx context.Context) error {
