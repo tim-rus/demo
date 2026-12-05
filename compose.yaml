@@ -1,0 +1,11 @@
+services:
+  vector:
+    image: timberio/vector:0.46-alpine
+    container_name: vector
+    env_file: .env
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
+    driver: bridge
