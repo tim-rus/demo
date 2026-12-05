@@ -6,8 +6,20 @@ tasks:
     cmds:
       - buf generate
 
+  dev:
+    deps: [dev:api, dev:ui, dev:admin]
+
   dev:api:
     dir: ./api
-    deps: [gen]
     cmds:
-      - npm run build && npm run start
+      - npm run dev
+
+  dev:ui:
+    dir: ./ui
+    cmds:
+      - npm run dev
+
+  dev:admin:
+    dir: ./admin
+    cmds:
+      - npm run dev
