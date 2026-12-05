@@ -7,7 +7,7 @@ tasks:
       - buf generate
 
   dev:
-    deps: [dev:api, dev:ui, dev:admin]
+    deps: [dev:api, dev:ui, dev:admin, dev:rag]
 
   dev:api:
     dir: ./api
@@ -23,3 +23,8 @@ tasks:
     dir: ./admin
     cmds:
       - npm run dev
+
+  dev:rag:
+    dir: ./rag
+    cmds:
+      - uv run rag
