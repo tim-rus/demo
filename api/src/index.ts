@@ -1,10 +1,18 @@
 import { createServer } from "node:http";
 import type { ConnectRouter } from "@connectrpc/connect";
-import { connectNodeAdapter } from "@connectrpc/connect-node";
+import { createClient } from "@connectrpc/connect";
+import { createConnectTransport, connectNodeAdapter } from "@connectrpc/connect-node";
 import { GreetService } from "./gen/api/v1/greet_pb.js";
 import { PingService } from "./gen/api/v1/ping_pb.js";
+import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
+
+const orchestratorTransport = createConnectTransport({
+  baseUrl: process.env.ORCHESTRATOR_URL ?? "http://localhost:8084",
+  httpVersion: "2" as const,
+});
+export const dispatcherClient = createClient(Dispatcher, orchestratorTransport);
 
 const routes = (router: ConnectRouter) => {
   router.service(GreetService, {
@@ -17,6 +25,11 @@ const routes = (router: ConnectRouter) => {
       const { timestamp } = (await res.json()) as { timestamp: string };
       return { timestamp };
     },
+  });
+  router.service(Dispatcher, {
+    spin: (req) => dispatcherClient.spin(req),
+    kill: (req) => dispatcherClient.kill(req),
+    monitor: (req) => dispatcherClient.monitor(req),
   });
 };
 
