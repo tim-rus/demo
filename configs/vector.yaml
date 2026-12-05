@@ -10,4 +10,13 @@ sinks:
   victoria_logs:
     inputs: [runner_logs]
     type: elasticsearch
-    endpoint: http://victoria-logs:9428
+    endpoints:
+      - http://victoria-logs:9428/insert/elasticsearch/
+    api_version: v8
+    compression: gzip
+    healthcheck:
+      enabled: false
+    query:
+      _msg_field: message
+      _time_field: timestamp
+      _stream_fields: host,container_name
