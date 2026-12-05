@@ -22,7 +22,7 @@ tasks:
   dev:api:
     dir: ./api
     cmds:
-      - mkdir -p ../logs && npm run dev | tee ../logs/api.jsonl
+      - mkdir -p ../logs && npm run dev 2>&1 | grep '^{' | tee ../logs/api.jsonl
 
   dev:ui:
     dir: ./ui
@@ -37,17 +37,17 @@ tasks:
   dev:rag:
     dir: ./rag
     cmds:
-      - mkdir -p ../logs && uv run rag | tee ../logs/rag.jsonl
+      - mkdir -p ../logs && uv run rag 2>&1 | grep '^{' | tee ../logs/rag.jsonl
 
   dev:orchestrator:
     dir: ./orchestrator
     cmds:
-      - mkdir -p ../logs && go run ./cmd/orchestrator 2>&1 | tee ../logs/orchestrator.jsonl
+      - mkdir -p ../logs && go run ./cmd/orchestrator 2>&1 | grep '^{' | tee ../logs/orchestrator.jsonl
 
   dev:generator:
     dir: ./generator
     cmds:
-      - mkdir -p ../logs && go run ./cmd/generator 2>&1 | tee ../logs/generator.jsonl
+      - mkdir -p ../logs && go run ./cmd/generator 2>&1 | grep '^{' | tee ../logs/generator.jsonl
 
   up:
     dir: .
