@@ -13,8 +13,10 @@ services:
   victoria-logs:
     image: victoriametrics/victoria-logs:v1.54.0
     container_name: victoria-logs
+    command: ["-config=/etc/victoria-logs/config.yaml"]
     volumes:
       - ./data/logs:/victoria-logs-data
+      - ./configs/victoria-logs-dev.yaml:/etc/victoria-logs/config.yaml:ro
     networks:
       - demo-dev-net
 
