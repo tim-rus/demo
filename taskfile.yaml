@@ -4,7 +4,8 @@ tasks:
 
   gen:
     cmds:
-      - buf generate
+      - buf generate proto/api --template buf.api.gen.yaml
+      - buf generate proto/orchestrator --template buf.orchestrator.gen.yaml
 
   dev:
     deps: [dev:api, dev:ui, dev:admin, dev:rag]

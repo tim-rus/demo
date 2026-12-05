@@ -1,16 +1,16 @@
 version: v2
 plugins:
   - local: api/node_modules/.bin/protoc-gen-es
-    out: api/src/gen
+    out: api/src/gen/api
     opt:
       - target=ts
   - local: api/node_modules/.bin/protoc-gen-es
-    out: ui/src/gen
+    out: ui/src/gen/api
     opt:
       - target=ts
   - local: api/node_modules/.bin/protoc-gen-es
-    out: admin/src/gen
+    out: admin/src/gen/api
     opt:
       - target=ts
 inputs:
-  - directory: proto
+  - directory: proto/api
