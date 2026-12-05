@@ -12,12 +12,6 @@ sources:
       - runner
 
 sinks:
-  console:
-    inputs: [app_logs, runner_logs]
-    type: console
-    target: stdout
-    encoding:
-      codec: json
   victoria_logs:
     inputs: [app_logs, runner_logs]
     type: elasticsearch
