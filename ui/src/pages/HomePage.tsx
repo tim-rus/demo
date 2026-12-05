@@ -3,6 +3,7 @@ import { Button } from "../components/ui/button";
 import { useCounterStore } from "../stores/counter";
 import { greetClient } from "../lib/api";
 import { errAsync } from "../lib/errors";
+import { PingButton } from "../components/PingButton";
 
 export default function HomePage() {
   const count = useCounterStore((state) => state.count);
@@ -37,6 +38,8 @@ export default function HomePage() {
         {greeting}
         {error}
       </div>
+
+      <PingButton />
     </div>
   );
 }
