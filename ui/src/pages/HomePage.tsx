@@ -1,10 +1,26 @@
+import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { useCounterStore } from "../stores/counter";
+import { greetClient } from "../lib/api";
+import { errAsync } from "../lib/errors";
 
 export default function HomePage() {
   const count = useCounterStore((state) => state.count);
   const inc = useCounterStore((state) => state.increment);
   const dec = useCounterStore((state) => state.decrement);
+
+  const [greeting, setGreeting] = useState("");
+  const [error, setError] = useState("");
+
+  async function callApi() {
+    const [res, err] = await errAsync(greetClient.greet({ name: "ui" }));
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setError("");
+    setGreeting(res.greeting);
+  }
 
   return (
     <div>
@@ -16,6 +32,11 @@ export default function HomePage() {
         <Button onClick={inc}>+</Button>
       </div>
 
+      <div>
+        <Button onClick={callApi}>Greet API</Button>
+        {greeting}
+        {error}
+      </div>
     </div>
   );
 }
