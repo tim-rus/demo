@@ -29,3 +29,11 @@
 ### 05.12.2026 16:06
 
 Инициировал ADMIN: vue(ts), pinia, router, tailwindcss, shadcn
+
+---
+
+### 05.12.2026 16:59
+
+Инициировал API: node(ts) + connectrpc сервис.  
+
+Подключил UI и ADMIN.
