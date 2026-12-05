@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package api.v1;
+
+service PingService {
+  rpc Ping(PingRequest) returns (PingResponse) {}
+}
+
+message PingRequest {}
+
+message PingResponse {
+  string timestamp = 1;
+}
