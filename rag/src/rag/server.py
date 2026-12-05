@@ -1,11 +1,15 @@
+import asyncio
+import contextlib
 import logging
 import os
 from datetime import datetime, timezone
+from contextlib import asynccontextmanager
 
 import structlog
 import uvicorn
 from fastapi import FastAPI
 from fastmcp import FastMCP
+from nats.aio.client import Client as NATS
 
 structlog.configure(
     processors=[structlog.processors.JSONRenderer()],
@@ -16,10 +20,36 @@ structlog.configure(
 )
 log = structlog.get_logger()
 
+NATS_URL = os.getenv("NATS_URL", "nats://localhost:4222")
+
 mcp = FastMCP("rag")
 mcp_app = mcp.http_app(path="/mcp")
 
-app = FastAPI(title="rag", lifespan=mcp_app.lifespan)
+
+async def _connect_nats(nc: NATS) -> None:
+    try:
+        await nc.connect(servers=NATS_URL, max_reconnect_attempts=-1, reconnect_time_wait=2)
+        log.info("nats connected", url=NATS_URL)
+    except Exception as exc:
+        log.error("nats connect failed", url=NATS_URL, error=str(exc))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    nc = NATS()
+    app.state.nats = nc
+    task = asyncio.create_task(_connect_nats(nc))
+    try:
+        async with mcp_app.lifespan(app):
+            yield
+    finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+        await nc.close()
+
+
+app = FastAPI(title="rag", lifespan=lifespan)
 
 
 @app.get("/api/ping")
