@@ -6,8 +6,7 @@ sources:
     include:
       - /logs/*.jsonl
     read_from: end
-    fingerprint:
-      strategy: device_and_inode
+    fingerprint_bytes: 1
   runner_logs:
     type: docker_logs
     include_containers:
