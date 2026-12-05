@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { ConnectRouter } from "@connectrpc/connect";
 import { connectNodeAdapter } from "@connectrpc/connect-node";
-import { GreetService } from "./gen/greet/v1/greet_pb.js";
+import { GreetService } from "./gen/api/v1/greet_pb.js";
 
 const routes = (router: ConnectRouter) =>
   router.service(GreetService, {

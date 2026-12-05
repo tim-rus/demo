@@ -1,6 +1,10 @@
 syntax = "proto3";
 
-package greet.v1;
+package api.v1;
+
+service GreetService {
+  rpc Greet(GreetRequest) returns (GreetResponse) {}
+}
 
 message GreetRequest {
   string name = 1;
@@ -8,8 +12,4 @@ message GreetRequest {
 
 message GreetResponse {
   string greeting = 1;
-}
-
-service GreetService {
-  rpc Greet(GreetRequest) returns (GreetResponse) {}
 }
