@@ -22,7 +22,7 @@ tasks:
   dev:api:
     dir: ./api
     cmds:
-      - npm run dev
+      - npm run dev | tee api.jsonl
 
   dev:ui:
     dir: ./ui
@@ -37,14 +37,14 @@ tasks:
   dev:rag:
     dir: ./rag
     cmds:
-      - uv run rag
+      - uv run rag | tee rag.jsonl
 
   dev:orchestrator:
     dir: ./orchestrator
     cmds:
-      - go run ./cmd/orchestrator
+      - go run ./cmd/orchestrator | tee orchestrator.jsonl
 
   dev:generator:
     dir: ./generator
     cmds:
-      - go run ./cmd/generator
+      - go run ./cmd/generator | tee generator.jsonl
