@@ -20,9 +20,7 @@ sinks:
       codec: json
   victoria_logs:
     inputs: [app_logs, runner_logs]
-    type: loki
-    endpoint: http://victoria-logs:9428
-    labels:
-      job: vector
+    type: http
+    endpoint: http://victoria-logs:9428/insert/jsonline
     encoding:
       codec: json
