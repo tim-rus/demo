@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"orchestrator/internal/config"
 	"orchestrator/internal/worker"
@@ -41,5 +42,10 @@ func run(ctx context.Context) error {
 	}
 
 	<-ctx.Done()
+	stopCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := manager.StopAll(stopCtx); err != nil {
+		return err
+	}
 	return nil
 }

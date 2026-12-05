@@ -37,6 +37,24 @@ func (m *Manager) Close() error {
 	return m.client.Close()
 }
 
+// StopAll stops all managed runner containers.
+func (m *Manager) StopAll(ctx context.Context) error {
+	containers, err := m.list(ctx)
+	if err != nil {
+		return err
+	}
+	for _, c := range containers {
+		if c.State != container.StateRunning {
+			continue
+		}
+		if _, err := m.client.ContainerStop(ctx, c.ID, client.ContainerStopOptions{}); err != nil {
+			return fmt.Errorf("stop runner container %s: %w", c.ID, err)
+		}
+		slog.Info("stopped runner container", "id", c.ID)
+	}
+	return nil
+}
+
 // Reconcile starts or removes runner containers to keep the active count
 // between the configured minimum and maximum.
 func (m *Manager) Reconcile(ctx context.Context) error {
