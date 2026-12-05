@@ -42,12 +42,12 @@ tasks:
   dev:orchestrator:
     dir: ./orchestrator
     cmds:
-      - mkdir -p ../logs && go run ./cmd/orchestrator | tee ../logs/orchestrator.jsonl
+      - mkdir -p ../logs && go run ./cmd/orchestrator 2>&1 | tee ../logs/orchestrator.jsonl
 
   dev:generator:
     dir: ./generator
     cmds:
-      - mkdir -p ../logs && go run ./cmd/generator | tee ../logs/generator.jsonl
+      - mkdir -p ../logs && go run ./cmd/generator 2>&1 | tee ../logs/generator.jsonl
 
   up:
     dir: .
