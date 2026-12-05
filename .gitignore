@@ -16,3 +16,4 @@ bin/
 api/src/gen/
 ui/src/gen/
 admin/src/gen/
+orchestrator/internal/gen/
