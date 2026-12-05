@@ -24,3 +24,5 @@ sinks:
     endpoint: http://victoria-logs:9428
     labels:
       job: vector
+    encoding:
+      codec: json
