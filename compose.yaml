@@ -9,6 +9,12 @@ services:
     networks:
       - demo-net
 
+  victoria-logs:
+    image: victoriametrics/victoria-logs:latest
+    container_name: victoria-logs
+    networks:
+      - demo-net
+
   runner:
     build:
       context: ./runner

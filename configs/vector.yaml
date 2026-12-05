@@ -13,3 +13,9 @@ sinks:
     target: stdout
     encoding:
       codec: json
+  victoria_logs:
+    inputs: [runner_logs]
+    type: loki
+    endpoint: http://victoria-logs:9428
+    labels:
+      job: vector
