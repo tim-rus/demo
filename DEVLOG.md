@@ -63,3 +63,9 @@
 ORCHESTRATOR запускает docker-контейнеры с RUNNER'ами.  
 
 UI -> API -> ORCHESTRATOR связь через connectrpc.
+
+---
+
+### 06.12.2026 00:32
+
+Инициировал GENERATOR: go 1.27.4.
