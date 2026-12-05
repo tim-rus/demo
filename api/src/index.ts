@@ -7,7 +7,9 @@ import { GreetService } from "./gen/api/v1/greet_pb.js";
 import { RagService } from "./gen/api/v1/rag_pb.js";
 import { HelpdeskService } from "./gen/api/v1/helpdesk_pb.js";
 import { Dispatcher } from "./gen/orchestrator/v1/dispatcher_pb.js";
+import { QueueService } from "./gen/api/v1/queue_pb.js";
 import { connectNats } from "./nats.js";
+import { queueServiceImpl } from "./queue.js";
 
 const logger = pino({ name: "api", formatters: { level: (label) => ({ level: label }) } });
 
@@ -47,6 +49,7 @@ const routes = (router: ConnectRouter) => {
     kill: (req) => dispatcherClient.kill(req),
     monitor: (req) => dispatcherClient.monitor(req),
   });
+  router.service(QueueService, queueServiceImpl);
 };
 
 const host = process.env.API_HOST ?? "localhost";
