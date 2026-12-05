@@ -53,3 +53,13 @@
 Инициировал ORCHESTRATOR: go 1.27.4.
 
 Отвлекался на дела семейные.
+
+---
+
+### 06.12.2026 00:24
+
+Инициировал RUNNER: go 1.27.4, moby, connectrpc.  
+
+ORCHESTRATOR запускает docker-контейнеры с RUNNER'ами.  
+
+UI -> API -> ORCHESTRATOR связь через connectrpc.
