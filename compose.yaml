@@ -12,6 +12,8 @@ services:
   victoria-logs:
     image: victoriametrics/victoria-logs:v1.54.0
     container_name: victoria-logs
+    volumes:
+      - ./data/logs:/victoria-logs-data
     networks:
       - demo-net
 
