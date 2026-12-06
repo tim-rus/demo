@@ -10,6 +10,8 @@ FROM ghcr.io/astral-sh/uv:python3.14-alpine AS runner
 
 WORKDIR /app
 COPY --from=build /src/.venv .venv
+COPY --from=build /src/src ./src
 ENV PATH="/app/.venv/bin:$PATH"
+ENV PYTHONPATH="/app/src:$PYTHONPATH"
 
 ENTRYPOINT ["helpdesk"]
