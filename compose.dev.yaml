@@ -2,6 +2,9 @@ services:
   vector:
     image: timberio/vector:0.62.0-debian
     container_name: vector
+    environment:
+      VICTORIA_LOGS_URL: http://victoria-logs:${VICTORIA_LOGS_PORT:-9428}
+    command: ["--dangerously-allow-env-var-interpolation"]
     volumes:
       - ./data/vector:/vector-data
       - ./configs/vector.dev.yaml:/etc/vector/vector.yaml:ro
@@ -13,9 +16,9 @@ services:
   victoria-logs:
     image: victoriametrics/victoria-logs:v1.54.0
     container_name: victoria-logs
-    command: ["-storageDataPath=/victoria-logs-data", "-retentionPeriod=${VICTORIA_LOGS_RETENTION:-30d}"]
+    command: ["-storageDataPath=/victoria-logs-data", "-retentionPeriod=${VICTORIA_LOGS_RETENTION:-30d}", "-httpListenAddr=:${VICTORIA_LOGS_PORT:-9428}"]
     ports:
-      - "9428:9428"
+      - "${VICTORIA_LOGS_PORT:-9428}:${VICTORIA_LOGS_PORT:-9428}"
     volumes:
       - ./data/logs:/victoria-logs-data
     networks:

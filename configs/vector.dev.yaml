@@ -43,7 +43,7 @@ sinks:
     inputs: [remap_app, remap_runner]
     type: elasticsearch
     endpoints:
-      - http://victoria-logs:9428/insert/elasticsearch/
+      - ${VICTORIA_LOGS_URL:-http://victoria-logs:9428}/insert/elasticsearch/
     api_version: v8
     compression: gzip
     healthcheck:
