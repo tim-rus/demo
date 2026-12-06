@@ -4,7 +4,9 @@ import { createLogger } from "./lib/logger.js";
 
 const logger = createLogger("api:nats");
 
-const servers = process.env.NATS_URL ?? "nats://localhost:4222";
+const natsHost = process.env.NATS_HOST ?? "localhost";
+const natsPort = process.env.NATS_PORT ?? 4222;
+const servers = `nats://${natsHost}:${natsPort}`;
 
 export let nats: NatsConnection | undefined;
 
