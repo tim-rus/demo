@@ -62,7 +62,8 @@ services:
       - vector
       - surrealdb
     environment:
-      NATS_URL: nats://nats:4222
+      NATS_HOST: nats
+      NATS_PORT: 4222
       SURREALDB_URL: http://surrealdb:8000
       SURREALDB_NS: demo
       SURREALDB_DB: demo
@@ -109,7 +110,8 @@ services:
       - vector
       - nats
     environment:
-      NATS_URL: nats://nats:4222
+      NATS_HOST: nats
+      NATS_PORT: 4222
     networks:
       - demo-net
 
@@ -122,7 +124,8 @@ services:
       - vector
       - nats
     environment:
-      NATS_URL: nats://nats:4222
+      NATS_HOST: nats
+      NATS_PORT: 4222
       HELPDESK_HOST: 0.0.0.0
       HELPDESK_PORT: 8085
     ports:
@@ -140,7 +143,8 @@ services:
       - vector
       - nats
     environment:
-      NATS_URL: nats://nats:4222
+      NATS_HOST: nats
+      NATS_PORT: 4222
       ORCHESTRATOR_HOST: 0.0.0.0
       ORCHESTRATOR_PORT: 8084
     ports:
@@ -160,7 +164,8 @@ services:
       - nats
       - surrealdb
     environment:
-      NATS_URL: nats://nats:4222
+      NATS_HOST: nats
+      NATS_PORT: 4222
       RAG_HOST: 0.0.0.0
       RAG_PORT: 8083
     ports:
