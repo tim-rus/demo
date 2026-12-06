@@ -10,11 +10,7 @@ COPY src/ ./src/
 COPY components.json ./
 RUN npm run build
 
-FROM alpine:3.22 AS runner
-
-RUN apk add --no-cache lighttpd
+FROM sebp/lighttpd:latest AS runner
 
 EXPOSE 80
 COPY --from=build /src/dist /var/www/localhost/htdocs/
-
-CMD ["lighttpd", "-D", "-f", "/etc/lighttpd/lighttpd.conf"]
