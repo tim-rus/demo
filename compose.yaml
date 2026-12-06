@@ -60,6 +60,95 @@ services:
     networks:
       - demo-net
 
+api:
+    build:
+      context: ./api
+      dockerfile: ../docker/api.Dockerfile
+    container_name: api
+    environment:
+      NATS_URL: nats://nats:4222
+      RAG_URL: http://rag:8083
+      HELPDESK_URL: http://helpdesk:8085
+      ORCHESTRATOR_URL: http://orchestrator:8084
+      API_HOST: 0.0.0.0
+      API_PORT: 8082
+    ports:
+      - "8082:8082"
+    networks:
+      - demo-net
+
+  generator:
+    build:
+      context: ./generator
+      dockerfile: ../docker/generator.Dockerfile
+    container_name: generator
+    environment:
+      NATS_URL: nats://nats:4222
+    networks:
+      - demo-net
+
+  helpdesk:
+    build:
+      context: ./helpdesk
+      dockerfile: ../docker/helpdesk.Dockerfile
+    container_name: helpdesk
+    environment:
+      NATS_URL: nats://nats:4222
+      HELPDESK_HOST: 0.0.0.0
+      HELPDESK_PORT: 8085
+    ports:
+      - "8085:8085"
+    networks:
+      - demo-net
+
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: ../docker/orchestrator.Dockerfile
+    container_name: orchestrator
+    environment:
+      NATS_URL: nats://nats:4222
+      ORCHESTRATOR_HOST: 0.0.0.0
+      ORCHESTRATOR_PORT: 8084
+    ports:
+      - "8084:8084"
+    networks:
+      - demo-net
+
+  rag:
+    build:
+      context: ./rag
+      dockerfile: ../docker/rag.Dockerfile
+    container_name: rag
+    environment:
+      NATS_URL: nats://nats:4222
+      RAG_HOST: 0.0.0.0
+      RAG_PORT: 8083
+    ports:
+      - "8083:8083"
+    networks:
+      - demo-net
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: ../docker/admin.Dockerfile
+    container_name: admin
+    ports:
+      - "8080:8080"
+    networks:
+      - demo-net
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: ../docker/ui.Dockerfile
+    container_name: ui
+    ports:
+      - "8081:8081"
+    networks:
+      - demo-net
+
 networks:
   demo-net:
     driver: bridge
