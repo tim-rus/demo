@@ -7,8 +7,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from nats.aio.client import Client as NATS
 
-from .mcp import create_mcp
-
 
 def build_nats_url() -> str:
     host = os.getenv("NATS_HOST", "localhost")
@@ -16,9 +14,9 @@ def build_nats_url() -> str:
     return f"nats://{host}:{port}"
 
 
-def create_app(title: str, log) -> FastAPI:
+def create_app(title: str, log, mcp) -> FastAPI:
     nats_url = build_nats_url()
-    mcp, mcp_app = create_mcp(title, log)
+    mcp_app = mcp.http_app(path="/mcp")
 
     async def _connect_nats(nc: NATS) -> None:
         try:

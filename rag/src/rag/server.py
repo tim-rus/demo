@@ -5,6 +5,7 @@ import structlog
 import uvicorn
 
 from .api import create_app
+from .mcp import create_mcp
 
 
 def create_logger():
@@ -23,7 +24,8 @@ def main() -> None:
     host = os.getenv("RAG_HOST", "localhost")
     port = int(os.getenv("RAG_PORT", "8083"))
     log.info("starting rag", host=host, port=port)
-    app = create_app("rag", log)
+    mcp = create_mcp("rag", log)
+    app = create_app("rag", log, mcp)
     uvicorn.run(app, host=host, port=port)
 
 

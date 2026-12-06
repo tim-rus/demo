@@ -5,6 +5,7 @@ import structlog
 import uvicorn
 
 from .api import create_app
+from .mcp import create_mcp
 
 
 def create_logger():
@@ -23,7 +24,8 @@ def main() -> None:
     host = os.getenv("HELPDESK_HOST", "localhost")
     port = int(os.getenv("HELPDESK_PORT", "8085"))
     log.info("starting helpdesk", host=host, port=port)
-    app = create_app("helpdesk", log)
+    mcp = create_mcp("helpdesk", log)
+    app = create_app("helpdesk", log, mcp)
     uvicorn.run(app, host=host, port=port)
 
 
