@@ -22,8 +22,10 @@ if (natsErr) {
   process.exit(1);
 }
 
+const orchestratorHost = process.env.ORCHESTRATOR_HOST ?? "localhost";
+const orchestratorPort = process.env.ORCHESTRATOR_PORT ?? 8084;
 const orchestratorTransport = createConnectTransport({
-  baseUrl: process.env.ORCHESTRATOR_URL ?? "http://localhost:8084",
+  baseUrl: `http://${orchestratorHost}:${orchestratorPort}`,
   httpVersion: "2",
 });
 export const dispatcherClient = createClient(Dispatcher, orchestratorTransport);
