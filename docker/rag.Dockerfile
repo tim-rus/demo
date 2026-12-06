@@ -3,8 +3,8 @@ FROM ghcr.io/astral-sh/uv:python3.14-alpine AS build
 WORKDIR /src
 COPY pyproject.toml uv.lock ./
 RUN uv sync --no-install-project
+
 COPY src/ ./src/
-RUN uv sync
 
 FROM ghcr.io/astral-sh/uv:python3.14-alpine AS runner
 
