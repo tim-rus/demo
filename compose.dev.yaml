@@ -26,7 +26,7 @@ services:
     container_name: nats
     command: ["--config", "/etc/nats.conf"]
     ports:
-      - "4222:4222"
+      - "${NATS_PORT:-4222}:4222"
     volumes:
       - ./data/nats:/data
       - ./configs/nats.conf:/etc/nats.conf:ro

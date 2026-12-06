@@ -19,10 +19,11 @@ npm run build && npm start
 ```
 
 Server listens on `API_HOST` (default `localhost`) and `API_PORT` (default `8082`).
-Connects to NATS on `NATS_URL` (default `nats://localhost:4222`); JetStream service in `compose.yaml`.
+Connects to NATS on `NATS_HOST`/`NATS_PORT` (default `localhost`/`4222`); JetStream service in `compose.yaml`.
 
 ## Layout
 
 - `../proto/` — protobuf sources
 - `src/gen/` — generated protobuf-es code (committed)
-- `src/index.ts` — ConnectRPC routes and HTTP server
+- `src/routes.ts` — ConnectRPC routes
+- `src/index.ts` — HTTP server

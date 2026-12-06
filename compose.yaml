@@ -29,7 +29,7 @@ services:
       - vector
     command: ["--config", "/etc/nats.conf"]
     ports:
-      - "4222:4222"
+      - "${NATS_PORT:-4222}:4222"
     volumes:
       - ./data/nats:/data
       - ./configs/nats.conf:/etc/nats.conf:ro
@@ -82,10 +82,14 @@ services:
       - helpdesk
       - nats
     environment:
-      NATS_URL: nats://nats:4222
-      RAG_URL: http://rag:8083
-      HELPDESK_URL: http://helpdesk:8085
-      ORCHESTRATOR_URL: http://orchestrator:8084
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      RAG_HOST: rag
+      RAG_PORT: 8083
+      HELPDESK_HOST: helpdesk
+      HELPDESK_PORT: 8085
+      ORCHESTRATOR_HOST: orchestrator
+      ORCHESTRATOR_PORT: 8084
       API_HOST: 0.0.0.0
       API_PORT: 8082
     ports:
