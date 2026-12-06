@@ -5,6 +5,7 @@ import { greetClient } from "../lib/api";
 import { errAsync } from "../lib/errors";
 import { RagPingButton } from "../components/RagPingButton";
 import { HelpdeskPingButton } from "../components/HelpdeskPingButton";
+import { QueueMessagesCard } from "../components/QueueMessagesCard";
 import { RunnersCard } from "../components/RunnersCard";
 
 export default function HomePage() {
@@ -46,6 +47,8 @@ export default function HomePage() {
       <HelpdeskPingButton />
 
       <RunnersCard />
+
+      <QueueMessagesCard />
     </div>
   );
 }
