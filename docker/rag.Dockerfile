@@ -14,4 +14,4 @@ COPY --from=build /src/src ./src
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/src:$PYTHONPATH"
 
-ENTRYPOINT ["rag"]
+ENTRYPOINT ["/app/.venv/bin/python", "-m", "rag.server"]

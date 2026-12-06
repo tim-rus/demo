@@ -35,6 +35,7 @@ services:
   surrealdb:
     image: surrealdb/surrealdb:latest
     container_name: surrealdb
+    user: "root:root"
     command: ["start", "--log", "info", "--user", "root", "--pass", "root", "surrealkv:/data"]
     ports:
       - "8000:8000"
@@ -106,6 +107,8 @@ services:
       context: ./orchestrator
       dockerfile: ../docker/orchestrator.Dockerfile
     container_name: orchestrator
+    depends_on:
+      - nats
     environment:
       NATS_URL: nats://nats:4222
       ORCHESTRATOR_HOST: 0.0.0.0
@@ -139,6 +142,7 @@ services:
     ports:
       - "8080:80"
     volumes:
+      - ./configs/lighttpd.conf:/etc/lighttpd/lighttpd.conf:ro
       - ./configs/lighttpd-spa.conf:/etc/lighttpd/conf.d/spa.conf:ro
     networks:
       - demo-net
@@ -151,6 +155,7 @@ services:
     ports:
       - "8081:80"
     volumes:
+      - ./configs/lighttpd.conf:/etc/lighttpd/lighttpd.conf:ro
       - ./configs/lighttpd-spa.conf:/etc/lighttpd/conf.d/spa.conf:ro
     networks:
       - demo-net
