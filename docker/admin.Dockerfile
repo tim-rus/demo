@@ -12,5 +12,4 @@ RUN npm run build
 
 FROM sebp/lighttpd:latest AS runner
 
-EXPOSE 80
 COPY --from=build /src/dist /var/www/localhost/htdocs/
