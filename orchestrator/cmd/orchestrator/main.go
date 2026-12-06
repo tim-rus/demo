@@ -66,9 +66,13 @@ func run(ctx context.Context) error {
 	connecthttp.Mount(mux, server)
 
 	addr := net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port))
+	protocols := new(http.Protocols)
+	protocols.SetHTTP1(true)
+	protocols.SetUnencryptedHTTP2(true)
 	srv := &http.Server{
-		Addr:    addr,
-		Handler: mux,
+		Addr:      addr,
+		Handler:   mux,
+		Protocols: protocols,
 	}
 	errCh := make(chan error, 1)
 	go func() {
