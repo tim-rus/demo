@@ -2,16 +2,16 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
 	"github.com/nats-io/nats.go"
 )
-
-const natsURL = "nats://localhost:4222"
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
@@ -27,10 +27,18 @@ func main() {
 }
 
 func run(ctx context.Context) error {
-	url := os.Getenv("NATS_URL")
-	if url == "" {
-		url = natsURL
+	host := os.Getenv("NATS_HOST")
+	if host == "" {
+		host = "localhost"
 	}
+	portStr := os.Getenv("NATS_PORT")
+	port := 4222
+	if portStr != "" {
+		if p, err := strconv.Atoi(portStr); err == nil {
+			port = p
+		}
+	}
+	url := fmt.Sprintf("nats://%s:%d", host, port)
 	nc, err := nats.Connect(url, nats.ReconnectWait(2*time.Second), nats.MaxReconnects(-1))
 	if err != nil {
 		slog.Error("nats connect failed", "url", url, "error", err)
