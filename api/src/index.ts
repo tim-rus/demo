@@ -9,7 +9,9 @@ import { createLogger } from "./lib/logger.js";
 
 const logger = createLogger("api");
 
-const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
+const ragHost = process.env.RAG_HOST ?? "localhost";
+const ragPort = process.env.RAG_PORT ?? 8083;
+const ragUrl = `http://${ragHost}:${ragPort}`;
 const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
 
 const [, natsErr] = await errAsync(connectNats());
