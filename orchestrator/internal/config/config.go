@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -14,7 +15,8 @@ const (
 	defaultRunnerImage = "runner:latest"
 	defaultHost        = "localhost"
 	defaultPort        = 8084
-	defaultNatsURL     = "nats://localhost:4222"
+	defaultNatsHost    = "localhost"
+	defaultNatsPort    = 4222
 )
 
 // Config holds the orchestrator configuration.
@@ -52,9 +54,13 @@ func Load() (Config, error) {
 		image = defaultRunnerImage
 	}
 
-	natsURL := strings.TrimSpace(os.Getenv("NATS_URL"))
-	if natsURL == "" {
-		natsURL = defaultNatsURL
+	natsHost := strings.TrimSpace(os.Getenv("NATS_HOST"))
+	if natsHost == "" {
+		natsHost = defaultNatsHost
+	}
+	natsPort, err := intEnv("NATS_PORT", defaultNatsPort)
+	if err != nil {
+		return Config{}, err
 	}
 
 	host := strings.TrimSpace(os.Getenv("ORCHESTRATOR_HOST"))
@@ -72,7 +78,7 @@ func Load() (Config, error) {
 		WorkersMin:  min,
 		WorkersMax:  max,
 		RunnerImage: image,
-		NatsURL:     natsURL,
+		NatsURL:     "nats://" + net.JoinHostPort(natsHost, strconv.Itoa(natsPort)),
 	}, nil
 }
 
