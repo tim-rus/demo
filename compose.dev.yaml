@@ -13,7 +13,7 @@ services:
   victoria-logs:
     image: victoriametrics/victoria-logs:v1.54.0
     container_name: victoria-logs
-    command: ["-storageDataPath=/victoria-logs-data"]
+    command: ["-storageDataPath=/victoria-logs-data", "-retentionPeriod=${VICTORIA_LOGS_RETENTION:-30d}"]
     ports:
       - "9428:9428"
     volumes:
