@@ -35,18 +35,22 @@ const routes = (router: ConnectRouter) => {
   });
   router.service(RagService, {
     ping: async () => {
-      const res = await fetch(`${ragUrl}/api/ping`);
+      const [res, fetchErr] = await errAsync(fetch(`${ragUrl}/api/ping`));
+      if (fetchErr) throw new Error(`rag ping failed: ${fetchErr.message}`);
       if (!res.ok) throw new Error(`rag ping failed: ${res.status}`);
-      const { timestamp } = (await res.json()) as { timestamp: string };
-      return { timestamp };
+      const [data, jsonErr] = await errAsync(res.json() as Promise<{ timestamp: string }>);
+      if (jsonErr) throw new Error(`rag ping response invalid: ${jsonErr.message}`);
+      return { timestamp: data.timestamp };
     },
   });
   router.service(HelpdeskService, {
     ping: async () => {
-      const res = await fetch(`${helpdeskUrl}/api/ping`);
+      const [res, fetchErr] = await errAsync(fetch(`${helpdeskUrl}/api/ping`));
+      if (fetchErr) throw new Error(`helpdesk ping failed: ${fetchErr.message}`);
       if (!res.ok) throw new Error(`helpdesk ping failed: ${res.status}`);
-      const { timestamp } = (await res.json()) as { timestamp: string };
-      return { timestamp };
+      const [data, jsonErr] = await errAsync(res.json() as Promise<{ timestamp: string }>);
+      if (jsonErr) throw new Error(`helpdesk ping response invalid: ${jsonErr.message}`);
+      return { timestamp: data.timestamp };
     },
   });
   router.service(Dispatcher, {
