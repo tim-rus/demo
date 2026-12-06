@@ -1,8 +1,8 @@
 import { connect, type NatsConnection } from "nats";
-import pino from "pino";
 import { errAsync } from "./lib/errors.js";
+import { createLogger } from "./lib/logger.js";
 
-const logger = pino({ name: "api:nats", formatters: { level: (label) => ({ level: label }) } });
+const logger = createLogger("api:nats");
 
 const servers = process.env.NATS_URL ?? "nats://localhost:4222";
 

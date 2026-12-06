@@ -2,7 +2,6 @@ import { createServer } from "node:http";
 import type { ConnectRouter } from "@connectrpc/connect";
 import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, connectNodeAdapter } from "@connectrpc/connect-node";
-import pino from "pino";
 import { GreetService } from "./gen/api/v1/greet_pb.js";
 import { RagService } from "./gen/api/v1/rag_pb.js";
 import { HelpdeskService } from "./gen/api/v1/helpdesk_pb.js";
@@ -11,8 +10,9 @@ import { QueueService } from "./gen/api/v1/queue_pb.js";
 import { connectNats } from "./nats.js";
 import { queueServiceImpl } from "./queue.js";
 import { errAsync } from "./lib/errors.js";
+import { createLogger } from "./lib/logger.js";
 
-const logger = pino({ name: "api", formatters: { level: (label) => ({ level: label }) } });
+const logger = createLogger("api");
 
 const ragUrl = process.env.RAG_URL ?? "http://localhost:8083";
 const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
