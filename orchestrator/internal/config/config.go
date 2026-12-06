@@ -9,8 +9,7 @@ import (
 )
 
 const (
-	defaultWorkersMin = 1
-	defaultWorkersMax = 2
+	defaultWorkersLimit = 2
 	// defaultRunnerImage is built from docker/runner.Dockerfile.
 	defaultRunnerImage = "runner:latest"
 	defaultHost        = "localhost"
@@ -21,32 +20,21 @@ const (
 
 // Config holds the orchestrator configuration.
 type Config struct {
-	Host        string
-	Port        int
-	WorkersMin  int
-	WorkersMax  int
-	RunnerImage string
-	NatsURL     string
+	Host         string
+	Port         int
+	WorkersLimit int
+	RunnerImage  string
+	NatsURL      string
 }
 
 // Load reads the orchestrator configuration from the environment.
 func Load() (Config, error) {
-	min, err := intEnv("ORCHESTRATOR_WORKERS_MIN", defaultWorkersMin)
+	limit, err := intEnv("ORCHESTRATOR_LIMIT", defaultWorkersLimit)
 	if err != nil {
 		return Config{}, err
 	}
-	max, err := intEnv("ORCHESTRATOR_WORKERS_MAX", defaultWorkersMax)
-	if err != nil {
-		return Config{}, err
-	}
-	if min < 0 {
-		return Config{}, fmt.Errorf("ORCHESTRATOR_WORKERS_MIN must be >= 0, got %d", min)
-	}
-	if max < 0 {
-		return Config{}, fmt.Errorf("ORCHESTRATOR_WORKERS_MAX must be >= 0, got %d", max)
-	}
-	if min > max {
-		return Config{}, fmt.Errorf("ORCHESTRATOR_WORKERS_MIN (%d) must not exceed ORCHESTRATOR_WORKERS_MAX (%d)", min, max)
+	if limit < 1 {
+		return Config{}, fmt.Errorf("ORCHESTRATOR_LIMIT must be >= 1, got %d", limit)
 	}
 
 	image := strings.TrimSpace(os.Getenv("ORCHESTRATOR_RUNNER_IMAGE"))
@@ -73,12 +61,11 @@ func Load() (Config, error) {
 	}
 
 	return Config{
-		Host:        host,
-		Port:        port,
-		WorkersMin:  min,
-		WorkersMax:  max,
-		RunnerImage: image,
-		NatsURL:     "nats://" + net.JoinHostPort(natsHost, strconv.Itoa(natsPort)),
+		Host:         host,
+		Port:         port,
+		WorkersLimit: limit,
+		RunnerImage:  image,
+		NatsURL:      "nats://" + net.JoinHostPort(natsHost, strconv.Itoa(natsPort)),
 	}, nil
 }
 

@@ -16,6 +16,8 @@ const (
 	managedLabel = "com.orchestrator.managed"
 	roleLabel    = "com.orchestrator.role"
 	runnerRole   = "runner"
+	// minRunnersOnStartup is the number of runners Reconcile keeps running.
+	minRunnersOnStartup = 1
 )
 
 // Manager reconciles runner containers on the local Docker host.
@@ -70,7 +72,7 @@ func (m *Manager) StopAll(ctx context.Context) error {
 }
 
 // Reconcile starts or removes runner containers to keep the active count
-// between the configured minimum and maximum.
+// within the configured limit, and keeps one runner running on startup.
 func (m *Manager) Reconcile(ctx context.Context) error {
 	containers, err := m.list(ctx)
 	if err != nil {
@@ -88,20 +90,23 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 		running = append(running, candidate)
 	}
 
-	slog.Info("reconciled runner containers", "running", len(running), "min", m.config.WorkersMin, "max", m.config.WorkersMax)
-
-	for i := len(running); i < m.config.WorkersMin; i++ {
-		if err := m.start(ctx); err != nil {
-			return err
-		}
-	}
-	if len(running) > m.config.WorkersMax {
-		for _, excess := range running[m.config.WorkersMax:] {
+	if len(running) > m.config.WorkersLimit {
+		for _, excess := range running[m.config.WorkersLimit:] {
 			if err := m.remove(ctx, excess.ID); err != nil {
 				return err
 			}
 		}
+		running = running[:m.config.WorkersLimit]
 	}
+
+	for i := len(running); i < minRunnersOnStartup; i++ {
+		if err := m.start(ctx); err != nil {
+			return err
+		}
+		running = append(running, container.Summary{})
+	}
+
+	slog.Info("reconciled runner containers", "running", len(running), "limit", m.config.WorkersLimit)
 
 	m.notify()
 	return nil
@@ -109,7 +114,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 
 // Spin starts a new runner container.
 func (m *Manager) Spin(ctx context.Context) error {
-	if err := m.enforceMax(ctx); err != nil {
+	if err := m.enforceLimit(ctx); err != nil {
 		return err
 	}
 	if err := m.start(ctx); err != nil {
@@ -138,8 +143,8 @@ func (m *Manager) Kill(ctx context.Context, id string) error {
 	return fmt.Errorf("runner container %s not found", id)
 }
 
-// enforceMax removes the oldest managed runners beyond WorkersMax.
-func (m *Manager) enforceMax(ctx context.Context) error {
+// enforceLimit removes the oldest managed runners beyond WorkersLimit.
+func (m *Manager) enforceLimit(ctx context.Context) error {
 	containers, err := m.list(ctx)
 	if err != nil {
 		return err
@@ -150,10 +155,10 @@ func (m *Manager) enforceMax(ctx context.Context) error {
 			running = append(running, c)
 		}
 	}
-	if len(running) < m.config.WorkersMax {
+	if len(running) < m.config.WorkersLimit {
 		return nil
 	}
-	for _, excess := range running[:len(running)-m.config.WorkersMax+1] {
+	for _, excess := range running[:len(running)-m.config.WorkersLimit+1] {
 		if err := m.remove(ctx, excess.ID); err != nil {
 			return err
 		}
