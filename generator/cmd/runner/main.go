@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -13,11 +12,6 @@ import (
 )
 
 const natsURL = "nats://localhost:4222"
-
-type queueMsg struct {
-	ServiceName string `json:"service_name"`
-	TimestampMs int64  `json:"timestamp_ms"`
-}
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
@@ -52,12 +46,7 @@ func run(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			payload, err := json.Marshal(queueMsg{ServiceName: "generator", TimestampMs: time.Now().UnixMilli()})
-			if err != nil {
-				slog.Error("marshal queue message failed", "error", err)
-				continue
-			}
-			if err := nc.Publish("queue.message", payload); err != nil {
+			if err := nc.Publish("queue.message", []byte("generator")); err != nil {
 				slog.Error("nats publish failed", "subject", "queue.message", "error", err)
 			}
 		}
