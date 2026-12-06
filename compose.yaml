@@ -60,7 +60,7 @@ services:
     networks:
       - demo-net
 
-api:
+  api:
     build:
       context: ./api
       dockerfile: ../docker/api.Dockerfile
