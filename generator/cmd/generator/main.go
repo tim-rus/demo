@@ -16,17 +16,23 @@ import (
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 
+	cfg, err := config.Load()
+	if err != nil {
+		slog.Error("config load failed", "error", err)
+		os.Exit(1)
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := run(ctx); err != nil {
+	if err := run(ctx, cfg); err != nil {
 		slog.Error("app failed", "error", err)
 		os.Exit(1)
 	}
 	slog.Info("app exited")
 }
 
-func run(ctx context.Context) error {
+func run(ctx context.Context, cfg config.Config) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
