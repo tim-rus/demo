@@ -107,6 +107,7 @@ services:
       context: ./orchestrator
       dockerfile: ../docker/orchestrator.Dockerfile
     container_name: orchestrator
+    user: "root:root"
     depends_on:
       - nats
     environment:
