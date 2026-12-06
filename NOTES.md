@@ -7,3 +7,4 @@ todo:
 - change orchestrator's config (min/max -> limit per type)
 - cleanup / fix taskfile
 - fix shredded logs (taskfile/vector/victoria)
+- fix prod wiring
