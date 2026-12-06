@@ -2,21 +2,16 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
-	"strconv"
 	"syscall"
 	"time"
 
 	"github.com/nats-io/nats.go"
-)
 
-// Config holds the generator configuration.
-type Config struct {
-	NatsURL string
-}
+	"generator/internal/config"
+)
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
@@ -32,19 +27,10 @@ func main() {
 }
 
 func run(ctx context.Context) error {
-	cfg := Config{}
-	host := os.Getenv("NATS_HOST")
-	if host == "" {
-		host = "localhost"
+	cfg, err := config.Load()
+	if err != nil {
+		return err
 	}
-	portStr := os.Getenv("NATS_PORT")
-	port := 4222
-	if portStr != "" {
-		if p, err := strconv.Atoi(portStr); err == nil {
-			port = p
-		}
-	}
-	cfg.NatsURL = fmt.Sprintf("nats://%s:%d", host, port)
 	nc, err := nats.Connect(cfg.NatsURL, nats.ReconnectWait(2*time.Second), nats.MaxReconnects(-1))
 	if err != nil {
 		slog.Error("nats connect failed", "url", cfg.NatsURL, "error", err)
