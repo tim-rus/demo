@@ -17,7 +17,67 @@ tasks:
       - docker build -f docker/runner.Dockerfile -t runner:latest ./runner
 
   dev:
-    deps: [dev:orchestrator, dev:api, dev:ui, dev:admin, dev:rag, dev:generator]
+    desc: Start infra, then services in dependency order (Ctrl-C stops services, leaves infra)
+    dir: .
+    cmds:
+      - task: dev:infra
+      - |
+        set -eu
+        mkdir -p logs
+
+        pids=""
+        cleanup() {
+          trap - INT TERM EXIT
+          [ -n "$pids" ] && kill $pids 2>/dev/null || true
+          wait 2>/dev/null || true
+        }
+        trap cleanup INT TERM EXIT
+
+        wait_http() {
+          name=$1
+          url=$2
+          i=0
+          while [ "$i" -lt 120 ]; do
+            if curl -s -o /dev/null --max-time 1 "$url"; then
+              echo "[dev] $name ready"
+              return 0
+            fi
+            i=$((i + 1))
+            sleep 1
+          done
+          echo "[dev] $name not ready after 120s ($url)" >&2
+          return 1
+        }
+
+        start() {
+          task "$@" &
+          pids="$pids $!"
+        }
+
+        start dev:rag
+        wait_http rag http://127.0.0.1:8083/api/ping
+
+        start dev:helpdesk
+        wait_http helpdesk http://127.0.0.1:8085/api/ping
+
+        start dev:orchestrator
+        wait_http orchestrator http://127.0.0.1:8084/
+
+        start dev:api
+        wait_http api http://127.0.0.1:8082/
+
+        start dev:generator
+
+        start dev:admin
+        start dev:ui
+
+        wait
+
+  dev:infra:
+    desc: Start compose.dev infra (vector, victoria-logs, nats, surrealdb)
+    dir: .
+    cmds:
+      - docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
 
   dev:api:
     dir: ./api
@@ -38,6 +98,11 @@ tasks:
     dir: ./rag
     cmds:
       - mkdir -p ../logs && uv run rag 2>&1 | tee ../logs/rag.jsonl
+
+  dev:helpdesk:
+    dir: ./helpdesk
+    cmds:
+      - mkdir -p ../logs && uv run helpdesk 2>&1 | tee ../logs/helpdesk.jsonl
 
   dev:orchestrator:
     dir: ./orchestrator
