@@ -11,57 +11,73 @@ from fastapi import FastAPI
 from fastmcp import FastMCP
 from nats.aio.client import Client as NATS
 
-structlog.configure(
-    processors=[structlog.processors.JSONRenderer()],
-    wrapper_class=structlog.make_filtering_bound_logger(logging.INFO),
-    context_class=dict,
-    logger_factory=structlog.PrintLoggerFactory(),
-    cache_logger_on_first_use=True,
-)
-log = structlog.get_logger()
 
-NATS_URL = os.getenv("NATS_URL", "nats://localhost:4222")
-
-mcp = FastMCP("helpdesk")
-mcp_app = mcp.http_app(path="/mcp")
+def create_logger():
+    structlog.configure(
+        processors=[structlog.processors.JSONRenderer()],
+        wrapper_class=structlog.make_filtering_bound_logger(logging.INFO),
+        context_class=dict,
+        logger_factory=structlog.PrintLoggerFactory(),
+        cache_logger_on_first_use=True,
+    )
+    return structlog.get_logger()
 
 
-async def _connect_nats(nc: NATS) -> None:
-    try:
-        await nc.connect(servers=NATS_URL, max_reconnect_attempts=-1, reconnect_time_wait=2)
-        log.info("nats connected", url=NATS_URL)
-    except Exception as exc:
-        log.error("nats connect failed", url=NATS_URL, error=str(exc))
+def build_nats_url() -> str:
+    host = os.getenv("NATS_HOST", "localhost")
+    port = os.getenv("NATS_PORT", "4222")
+    return f"nats://{host}:{port}"
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    nc = NATS()
-    app.state.nats = nc
-    task = asyncio.create_task(_connect_nats(nc))
-    try:
-        async with mcp_app.lifespan(app):
-            yield
-    finally:
-        task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await task
-        await nc.close()
+def create_mcp(name: str, log) -> tuple[FastMCP, FastAPI]:
+    log.info("mcp created", name=name)
+    mcp = FastMCP(name)
+    return mcp, mcp.http_app(path="/mcp")
 
 
-app = FastAPI(title="helpdesk", lifespan=lifespan)
+def create_app(title: str, log) -> FastAPI:
+    nats_url = build_nats_url()
+    mcp, mcp_app = create_mcp(title, log)
 
+    async def _connect_nats(nc: NATS) -> None:
+        try:
+            await nc.connect(servers=nats_url, max_reconnect_attempts=-1, reconnect_time_wait=2)
+            log.info("nats connected", url=nats_url)
+        except Exception as exc:
+            log.error("nats connect failed", url=nats_url, error=str(exc))
 
-@app.get("/api/ping")
-def ping() -> dict[str, str]:
-    return {"timestamp": datetime.now(timezone.utc).isoformat()}
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        nc = NATS()
+        app.state.nats = nc
+        task = asyncio.create_task(_connect_nats(nc))
+        try:
+            async with mcp_app.lifespan(app):
+                yield
+        finally:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+            await nc.close()
 
+    app = FastAPI(title=title, lifespan=lifespan)
 
-app.mount("/", mcp_app)
+    @app.get("/api/ping")
+    def ping() -> dict[str, str]:
+        return {"timestamp": datetime.now(timezone.utc).isoformat()}
+
+    app.mount("/", mcp_app)
+    return app
 
 
 def main() -> None:
+    log = create_logger()
     host = os.getenv("HELPDESK_HOST", "localhost")
     port = int(os.getenv("HELPDESK_PORT", "8085"))
     log.info("starting helpdesk", host=host, port=port)
+    app = create_app("helpdesk", log)
     uvicorn.run(app, host=host, port=port)
+
+
+if __name__ == "__main__":
+    main()
