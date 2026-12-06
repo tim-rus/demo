@@ -9,13 +9,15 @@ import (
 )
 
 const (
-	defaultNatsHost = "localhost"
-	defaultNatsPort = 4222
+	defaultNatsHost    = "localhost"
+	defaultNatsPort    = 4222
+	defaultSubjectName = "queue.message"
 )
 
 // Config holds the generator configuration.
 type Config struct {
 	NatsURL string
+	Subject string
 }
 
 // Load reads the generator configuration from the environment.
@@ -26,8 +28,14 @@ func Load() Config {
 	}
 	port := intEnv("NATS_PORT", defaultNatsPort)
 
+	subject := strings.TrimSpace(os.Getenv("NATS_SUBJECT"))
+	if subject == "" {
+		subject = defaultSubjectName
+	}
+
 	return Config{
 		NatsURL: "nats://" + net.JoinHostPort(host, strconv.Itoa(port)),
+		Subject: subject,
 	}
 }
 

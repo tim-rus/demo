@@ -44,8 +44,8 @@ func run(ctx context.Context, cfg config.Config) error {
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			if err := nc.Publish("queue.message", []byte("generator")); err != nil {
-				slog.Error("nats publish failed", "subject", "queue.message", "error", err)
+			if err := nc.Publish(cfg.Subject, []byte("generator")); err != nil {
+				slog.Error("nats publish failed", "subject", cfg.Subject, "error", err)
 			}
 		}
 	}
