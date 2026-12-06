@@ -135,7 +135,7 @@ api:
       dockerfile: ../docker/admin.Dockerfile
     container_name: admin
     ports:
-      - "8080:8080"
+      - "8080:80"
     networks:
       - demo-net
 
@@ -145,7 +145,7 @@ api:
       dockerfile: ../docker/ui.Dockerfile
     container_name: ui
     ports:
-      - "8081:8081"
+      - "8081:80"
     networks:
       - demo-net
 
