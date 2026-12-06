@@ -6,3 +6,4 @@ todo:
 - add nats port to env
 - change orchestrator's config (min/max -> limit per type)
 - cleanup / fix taskfile
+- fix shredded logs (taskfile/vector/victoria)
