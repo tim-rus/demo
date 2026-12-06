@@ -67,4 +67,5 @@ services:
 
 networks:
   demo-dev-net:
+    name: demo-dev-net
     driver: bridge

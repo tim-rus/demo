@@ -205,4 +205,5 @@ services:
 
 networks:
   demo-net:
+    name: demo-net
     driver: bridge
