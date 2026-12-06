@@ -29,9 +29,9 @@ services:
   nats:
     image: nats:2-alpine
     container_name: nats
-    command: ["--config", "/etc/nats.conf"]
+    command: ["--config", "/etc/nats.conf", "--port", "${NATS_PORT:-4222}"]
     ports:
-      - "${NATS_PORT:-4222}:4222"
+      - "${NATS_PORT:-4222}:${NATS_PORT:-4222}"
     volumes:
       - ./data/nats:/data
       - ./configs/nats.conf:/etc/nats.conf:ro
@@ -42,9 +42,11 @@ services:
     image: surrealdb/surrealdb:latest
     container_name: surrealdb
     user: "root:root"
+    environment:
+      SURREAL_BIND: 0.0.0.0:${SURREALDB_PORT:-8000}
     command: ["start", "--log", "info", "--user", "root", "--pass", "root", "surrealkv:/data"]
     ports:
-      - "8000:8000"
+      - "${SURREALDB_PORT:-8000}:${SURREALDB_PORT:-8000}"
     volumes:
       - ./data/surrealdb:/data
     networks:
@@ -57,8 +59,8 @@ services:
     container_name: runner
     environment:
       NATS_HOST: nats
-      NATS_PORT: 4222
-      SURREALDB_URL: http://surrealdb:8000
+      NATS_PORT: ${NATS_PORT:-4222}
+      SURREALDB_URL: http://surrealdb:${SURREALDB_PORT:-8000}
       SURREALDB_NS: demo
       SURREALDB_DB: demo
       SURREALDB_USERNAME: root
