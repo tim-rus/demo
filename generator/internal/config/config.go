@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 	"strings"
@@ -18,29 +19,27 @@ type Config struct {
 }
 
 // Load reads the generator configuration from the environment.
-func Load() (Config, error) {
+func Load() Config {
 	host := strings.TrimSpace(os.Getenv("NATS_HOST"))
 	if host == "" {
 		host = defaultNatsHost
 	}
-	port, err := intEnv("NATS_PORT", defaultNatsPort)
-	if err != nil {
-		return Config{}, err
-	}
+	port := intEnv("NATS_PORT", defaultNatsPort)
 
 	return Config{
 		NatsURL: fmt.Sprintf("nats://%s:%d", host, port),
-	}, nil
+	}
 }
 
-func intEnv(key string, fallback int) (int, error) {
+func intEnv(key string, fallback int) int {
 	raw := strings.TrimSpace(os.Getenv(key))
 	if raw == "" {
-		return fallback, nil
+		return fallback
 	}
 	value, err := strconv.Atoi(raw)
 	if err != nil {
-		return 0, fmt.Errorf("%s must be an integer, got %q", key, raw)
+		slog.Warn("env var not an integer, falling back to default", "key", key, "value", raw, "default", fallback)
+		return fallback
 	}
-	return value, nil
+	return value
 }

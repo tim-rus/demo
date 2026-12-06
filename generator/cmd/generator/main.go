@@ -16,11 +16,7 @@ import (
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 
-	cfg, err := config.Load()
-	if err != nil {
-		slog.Error("config load failed", "error", err)
-		os.Exit(1)
-	}
+	cfg := config.Load()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -33,10 +29,6 @@ func main() {
 }
 
 func run(ctx context.Context, cfg config.Config) error {
-	cfg, err := config.Load()
-	if err != nil {
-		return err
-	}
 	nc, err := nats.Connect(cfg.NatsURL, nats.ReconnectWait(2*time.Second), nats.MaxReconnects(-1))
 	if err != nil {
 		slog.Error("nats connect failed", "url", cfg.NatsURL, "error", err)
