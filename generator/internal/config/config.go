@@ -1,8 +1,8 @@
 package config
 
 import (
-	"fmt"
 	"log/slog"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -27,7 +27,7 @@ func Load() Config {
 	port := intEnv("NATS_PORT", defaultNatsPort)
 
 	return Config{
-		NatsURL: fmt.Sprintf("nats://%s:%d", host, port),
+		NatsURL: "nats://" + net.JoinHostPort(host, strconv.Itoa(port)),
 	}
 }
 
