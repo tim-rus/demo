@@ -1,26 +1,35 @@
 data_dir: /vector-data
 
 sources:
-  runner_logs:
+  docker_logs:
     type: docker_logs
     include_containers:
-      - runner
+      - "api"
+      - "generator"
+      - "helpdesk"
+      - "orchestrator"
+      - "rag"
+      - "admin"
+      - "ui"
+      - "runner"
+      - "surrealdb"
+      - "nats"
 
 transforms:
-  remap_runner:
-    inputs: [runner_logs]
+  remap_docker:
+    inputs: [docker_logs]
     type: remap
     source: |
-      parsed = parse_json(.message) ?? {}
-      . = merge!(., parsed)
-      .service = "runner"
+      .service = .container_name || "unknown"
       .timestamp = .time || now()
       .level = .level || "INFO"
+      parsed = parse_json(.message) ?? {}
+      . = merge!(., parsed)
       .message = .msg || .message || ""
 
 sinks:
   victoria_logs:
-    inputs: [remap_runner]
+    inputs: [remap_docker]
     type: elasticsearch
     endpoints:
       - http://victoria-logs:9428/insert/elasticsearch/
