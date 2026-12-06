@@ -19,6 +19,7 @@ tasks:
   dev:
     desc: Start infra, then services in dependency order (Ctrl-C stops services, leaves infra)
     dir: .
+    dotenv: ['.env.dev']
     cmds:
       - task: dev:infra
       - |
@@ -55,16 +56,16 @@ tasks:
         }
 
         start dev:rag
-        wait_http rag http://127.0.0.1:8083/api/ping
+        wait_http rag "http://${RAG_HOST:?set RAG_HOST in .env.dev}:${RAG_PORT:?set RAG_PORT in .env.dev}/api/ping"
 
         start dev:helpdesk
-        wait_http helpdesk http://127.0.0.1:8085/api/ping
+        wait_http helpdesk "http://${HELPDESK_HOST:?set HELPDESK_HOST in .env.dev}:${HELPDESK_PORT:?set HELPDESK_PORT in .env.dev}/api/ping"
 
         start dev:orchestrator
-        wait_http orchestrator http://127.0.0.1:8084/
+        wait_http orchestrator "http://${ORCHESTRATOR_HOST:?set ORCHESTRATOR_HOST in .env.dev}:${ORCHESTRATOR_PORT:?set ORCHESTRATOR_PORT in .env.dev}/"
 
         start dev:api
-        wait_http api http://127.0.0.1:8082/
+        wait_http api "http://${API_HOST:?set API_HOST in .env.dev}:${API_PORT:?set API_PORT in .env.dev}/"
 
         start dev:generator
 
@@ -81,36 +82,43 @@ tasks:
 
   dev:api:
     dir: ./api
+    dotenv: ['../.env.dev']
     cmds:
       - mkdir -p ../logs && npm run dev --silent 2>&1 | tee ../logs/api.jsonl
 
   dev:ui:
     dir: ./ui
+    dotenv: ['../.env.dev']
     cmds:
       - npm run dev
 
   dev:admin:
     dir: ./admin
+    dotenv: ['../.env.dev']
     cmds:
       - npm run dev
 
   dev:rag:
     dir: ./rag
+    dotenv: ['../.env.dev']
     cmds:
       - mkdir -p ../logs && uv run rag 2>&1 | tee ../logs/rag.jsonl
 
   dev:helpdesk:
     dir: ./helpdesk
+    dotenv: ['../.env.dev']
     cmds:
       - mkdir -p ../logs && uv run helpdesk 2>&1 | tee ../logs/helpdesk.jsonl
 
   dev:orchestrator:
     dir: ./orchestrator
+    dotenv: ['../.env.dev']
     cmds:
       - mkdir -p ../logs && go run ./cmd/orchestrator 2>&1 | tee ../logs/orchestrator.jsonl
 
   dev:generator:
     dir: ./generator
+    dotenv: ['../.env.dev']
     cmds:
       - mkdir -p ../logs && go run ./cmd/generator 2>&1 | tee ../logs/generator.jsonl
 
