@@ -51,6 +51,11 @@ services:
     container_name: runner
     environment:
       NATS_URL: nats://nats:4222
+      SURREALDB_URL: http://surrealdb:8000
+      SURREALDB_NS: demo
+      SURREALDB_DB: demo
+      SURREALDB_USERNAME: root
+      SURREALDB_PASSWORD: root
     profiles:
       - runner
     networks:
