@@ -136,6 +136,8 @@ api:
     container_name: admin
     ports:
       - "8080:80"
+    volumes:
+      - ./configs/lighttpd-spa.conf:/etc/lighttpd/conf.d/spa.conf:ro
     networks:
       - demo-net
 
@@ -146,6 +148,8 @@ api:
     container_name: ui
     ports:
       - "8081:80"
+    volumes:
+      - ./configs/lighttpd-spa.conf:/etc/lighttpd/conf.d/spa.conf:ro
     networks:
       - demo-net
 

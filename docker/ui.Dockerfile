@@ -14,4 +14,3 @@ FROM lighttpd:1.4-alpine AS runner
 
 EXPOSE 80
 COPY --from=build /src/dist /var/www/localhost/htdocs/
-COPY lighttpd-spa.conf /etc/lighttpd/conf.d/spa.conf
