@@ -95,3 +95,11 @@ UI -> API -> ORCHESTRATOR связь через connectrpc.
 Добавил `nats`.  
 
 Создал сабж `queue.message`. Генератор пишет в него раз в секунду. Апи читает и стримит в ui.
+
+---
+
+### 06.12.2026 05:31
+
+Добавил `surrealdb`.  
+
+Подключил api, generator, helpdesk, rag, runner
