@@ -9,35 +9,33 @@ import (
 	"time"
 
 	"github.com/nats-io/nats.go"
-)
 
-const natsURL = "nats://localhost:4222"
+	"runner/internal/config"
+)
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 
+	cfg := config.Load()
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := run(ctx); err != nil {
+	if err := run(ctx, cfg); err != nil {
 		slog.Error("app failed", "error", err)
 		os.Exit(1)
 	}
 	slog.Info("app exited")
 }
 
-func run(ctx context.Context) error {
-	url := os.Getenv("NATS_URL")
-	if url == "" {
-		url = natsURL
-	}
-	nc, err := nats.Connect(url, nats.MaxReconnects(-1), nats.ReconnectWait(2*time.Second))
+func run(ctx context.Context, cfg config.Config) error {
+	nc, err := nats.Connect(cfg.NatsURL, nats.MaxReconnects(-1), nats.ReconnectWait(2*time.Second))
 	if err != nil {
-		slog.Error("nats connect failed", "url", url, "error", err)
+		slog.Error("nats connect failed", "url", cfg.NatsURL, "error", err)
 		return err
 	}
 	defer nc.Close()
-	slog.Info("nats connected", "url", url)
+	slog.Info("nats connected", "url", cfg.NatsURL)
 
 	<-ctx.Done()
 	return nil
