@@ -39,6 +39,16 @@ func run(ctx context.Context) error {
 	defer nc.Close()
 	slog.Info("nats connected", "url", url)
 
-	<-ctx.Done()
-	return nil
+	ticker := time.NewTicker(1 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+			if err := nc.Publish("queue.message", []byte("generator")); err != nil {
+				slog.Error("nats publish failed", "subject", "queue.message", "error", err)
+			}
+		}
+	}
 }
