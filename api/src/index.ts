@@ -12,7 +12,9 @@ const logger = createLogger("api");
 const ragHost = process.env.RAG_HOST ?? "localhost";
 const ragPort = process.env.RAG_PORT ?? 8083;
 const ragUrl = `http://${ragHost}:${ragPort}`;
-const helpdeskUrl = process.env.HELPDESK_URL ?? "http://localhost:8085";
+const helpdeskHost = process.env.HELPDESK_HOST ?? "localhost";
+const helpdeskPort = process.env.HELPDESK_PORT ?? 8085;
+const helpdeskUrl = `http://${helpdeskHost}:${helpdeskPort}`;
 
 const [, natsErr] = await errAsync(connectNats());
 if (natsErr) {
