@@ -8,7 +8,6 @@ sources:
     read_from: end
     fingerprint:
       strategy: checksum
-      bytes: 1
   runner_logs:
     type: docker_logs
     include_containers:
@@ -19,9 +18,11 @@ transforms:
     inputs: [app_logs]
     type: remap
     source: |
+      filename = to_string(.file) ?? ""
+      service = replace(replace(filename, r'^.*/', ""), r'\.jsonl$', "")
       parsed = parse_json(.message) ?? {}
       . = merge!(., parsed)
-      .service = if contains(string!(.file), "api.jsonl") { "api" } else if contains(string!(.file), "orchestrator.jsonl") { "orchestrator" } else if contains(string!(.file), "rag.jsonl") { "rag" } else if contains(string!(.file), "helpdesk.jsonl") { "helpdesk" } else if contains(string!(.file), "runner.jsonl") { "runner" } else { "unknown" }
+      .service = service
       .timestamp = .time || .timestamp || now()
       .level = .level || "INFO"
       .message = .msg || .message || ""
@@ -33,7 +34,7 @@ transforms:
       parsed = parse_json(.message) ?? {}
       . = merge!(., parsed)
       .service = "runner"
-      .timestamp = .time || now()
+      .timestamp = .time || .timestamp || now()
       .level = .level || "INFO"
       .message = .msg || .message || ""
 
@@ -47,7 +48,10 @@ sinks:
     compression: gzip
     healthcheck:
       enabled: false
+    buffer:
+      type: disk
+      max_size: 1073741824
     query:
       _msg_field: message
       _time_field: timestamp
-      _stream_fields: host,container_name
+      _stream_fields: service
