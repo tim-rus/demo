@@ -19,82 +19,72 @@ tasks:
   dev:
     desc: Start infra, then services in dependency order (Ctrl-C stops services, leaves infra)
     dir: .
-    dotenv: ['.env.dev']
+    deps: [dev:infra]
     cmds:
-      - task: dev:infra
-      - |
-        set -eu
-        mkdir -p logs
+      - task: dev:services
 
-        pids=""
-        cleanup() {
-          trap - INT TERM EXIT
-          [ -n "$pids" ] && kill $pids 2>/dev/null || true
-          wait 2>/dev/null || true
-        }
-        trap cleanup INT TERM EXIT
-
-        wait_http() {
-          name=$1
-          url=$2
-          i=0
-          while [ "$i" -lt 120 ]; do
-            if curl -s -o /dev/null --max-time 1 "$url"; then
-              echo "[dev] $name ready"
-              return 0
-            fi
-            i=$((i + 1))
-            sleep 1
-          done
-          echo "[dev] $name not ready after 120s ($url)" >&2
-          return 1
-        }
-
-        start() {
-          task "$@" &
-          pids="$pids $!"
-        }
-
-        start dev:rag
-        wait_http rag "http://${RAG_HOST:?set RAG_HOST in .env.dev}:${RAG_PORT:?set RAG_PORT in .env.dev}/api/ping"
-
-        start dev:helpdesk
-        wait_http helpdesk "http://${HELPDESK_HOST:?set HELPDESK_HOST in .env.dev}:${HELPDESK_PORT:?set HELPDESK_PORT in .env.dev}/api/ping"
-
-        start dev:orchestrator
-        wait_http orchestrator "http://${ORCHESTRATOR_HOST:?set ORCHESTRATOR_HOST in .env.dev}:${ORCHESTRATOR_PORT:?set ORCHESTRATOR_PORT in .env.dev}/"
-
-        start dev:api
-        wait_http api "http://${API_HOST:?set API_HOST in .env.dev}:${API_PORT:?set API_PORT in .env.dev}/"
-
-        start dev:generator
-
-        start dev:admin
-        start dev:ui
-
-        wait
+  dev:services:
+    deps:
+      - dev:rag
+      - dev:helpdesk
+      - dev:orchestrator
+      - dev:api
+      - dev:generator
+      - dev:admin
+      - dev:ui
 
   dev:infra:
     desc: Start compose.dev infra (vector, victoria-logs, nats, surrealdb)
     dir: .
     cmds:
-      - docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
+      - docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait --wait-timeout 120
+
+  dev:wait:rag:
+    internal: true
+    dir: .
+    dotenv: ['.env.dev']
+    cmds:
+      - curl -sf --retry 120 --retry-delay 1 --retry-connrefused -o /dev/null "http://${RAG_HOST:?set RAG_HOST in .env.dev}:${RAG_PORT:?set RAG_PORT in .env.dev}/api/ping"
+
+  dev:wait:helpdesk:
+    internal: true
+    dir: .
+    dotenv: ['.env.dev']
+    cmds:
+      - curl -sf --retry 120 --retry-delay 1 --retry-connrefused -o /dev/null "http://${HELPDESK_HOST:?set HELPDESK_HOST in .env.dev}:${HELPDESK_PORT:?set HELPDESK_PORT in .env.dev}/api/ping"
+
+  dev:wait:orchestrator:
+    internal: true
+    dir: .
+    dotenv: ['.env.dev']
+    cmds:
+      - curl -s --retry 120 --retry-delay 1 --retry-connrefused -o /dev/null "http://${ORCHESTRATOR_HOST:?set ORCHESTRATOR_HOST in .env.dev}:${ORCHESTRATOR_PORT:?set ORCHESTRATOR_PORT in .env.dev}/"
+
+  dev:wait:api:
+    internal: true
+    dir: .
+    dotenv: ['.env.dev']
+    cmds:
+      - curl -s --retry 120 --retry-delay 1 --retry-connrefused -o /dev/null "http://${API_HOST:?set API_HOST in .env.dev}:${API_PORT:?set API_PORT in .env.dev}/"
 
   dev:api:
     dir: ./api
     dotenv: ['../.env.dev']
+    deps: [dev:wait:orchestrator]
     cmds:
       - mkdir -p ../logs && npm run dev --silent 2>&1 | tee ../logs/api.jsonl
 
   dev:ui:
     dir: ./ui
     dotenv: ['../.env.dev']
+    deps: [dev:wait:api]
     cmds:
       - npm run dev
 
   dev:admin:
     dir: ./admin
     dotenv: ['../.env.dev']
+    deps: [dev:wait:api]
     cmds:
       - npm run dev
 
@@ -113,12 +103,14 @@ tasks:
   dev:orchestrator:
     dir: ./orchestrator
     dotenv: ['../.env.dev']
+    deps: [dev:wait:rag, dev:wait:helpdesk]
     cmds:
       - mkdir -p ../logs && go run ./cmd/orchestrator 2>&1 | tee ../logs/orchestrator.jsonl
 
   dev:generator:
     dir: ./generator
     dotenv: ['../.env.dev']
+    deps: [dev:wait:api]
     cmds:
       - mkdir -p ../logs && go run ./cmd/generator 2>&1 | tee ../logs/generator.jsonl
 
