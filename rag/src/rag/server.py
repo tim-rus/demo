@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import logging
 import os
 
@@ -6,7 +8,7 @@ import uvicorn
 
 from .api import create_app
 from .mcp import create_mcp
-from .nats import create_nats
+from .nats import connect_nats, create_nats
 
 
 def create_logger():
@@ -21,14 +23,20 @@ def create_logger():
 
 
 def main() -> None:
+    asyncio.run(_run())
+
+
+async def _run() -> None:
     log = create_logger()
     host = os.getenv("RAG_HOST", "localhost")
     port = int(os.getenv("RAG_PORT", "8083"))
     log.info("starting rag", host=host, port=port)
     nats = create_nats(log)
+    await connect_nats(nats, log)
     mcp = create_mcp("rag", log)
     app = create_app("rag", log, mcp, nats)
-    uvicorn.run(app, host=host, port=port)
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port))
+    await server.serve()
 
 
 if __name__ == "__main__":

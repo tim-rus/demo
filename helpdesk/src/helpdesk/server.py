@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 
@@ -6,7 +7,7 @@ import uvicorn
 
 from .api import create_app
 from .mcp import create_mcp
-from .nats import create_nats
+from .nats import connect_nats, create_nats
 
 
 def create_logger():
@@ -21,14 +22,20 @@ def create_logger():
 
 
 def main() -> None:
+    asyncio.run(_run())
+
+
+async def _run() -> None:
     log = create_logger()
     host = os.getenv("HELPDESK_HOST", "localhost")
     port = int(os.getenv("HELPDESK_PORT", "8085"))
     log.info("starting helpdesk", host=host, port=port)
     nats = create_nats(log)
+    await connect_nats(nats, log)
     mcp = create_mcp("helpdesk", log)
     app = create_app("helpdesk", log, mcp, nats)
-    uvicorn.run(app, host=host, port=port)
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port))
+    await server.serve()
 
 
 if __name__ == "__main__":
