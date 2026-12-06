@@ -103,3 +103,11 @@ UI -> API -> ORCHESTRATOR связь через connectrpc.
 Добавил `surrealdb`.  
 
 Подключил api, generator, helpdesk, rag, runner
+
+---
+
+### 06.12.2026 06:20
+
+Добавил Dockerfile'ы. Теперь прод нормально (сравнительно) запускается.  
+
+Пойду посплю.
