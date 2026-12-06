@@ -1,20 +1,15 @@
 import asyncio
 import contextlib
-import os
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from nats.aio.client import Client as NATS
 
-
-def build_nats_url() -> str:
-    host = os.getenv("NATS_HOST", "localhost")
-    port = os.getenv("NATS_PORT", "4222")
-    return f"nats://{host}:{port}"
+from .nats import build_nats_url
 
 
-def create_app(title: str, log, mcp) -> FastAPI:
+def create_app(title: str, log, mcp, nats) -> FastAPI:
     nats_url = build_nats_url()
     mcp_app = mcp.http_app(path="/mcp")
 
@@ -27,9 +22,8 @@ def create_app(title: str, log, mcp) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        nc = NATS()
-        app.state.nats = nc
-        task = asyncio.create_task(_connect_nats(nc))
+        app.state.nats = nats
+        task = asyncio.create_task(_connect_nats(nats))
         try:
             async with mcp_app.lifespan(app):
                 yield
@@ -37,7 +31,7 @@ def create_app(title: str, log, mcp) -> FastAPI:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
-            await nc.close()
+            await nats.close()
 
     app = FastAPI(title=title, lifespan=lifespan)
 
