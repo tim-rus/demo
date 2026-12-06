@@ -13,6 +13,11 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
+// Config holds the generator configuration.
+type Config struct {
+	NatsURL string
+}
+
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 
@@ -27,6 +32,7 @@ func main() {
 }
 
 func run(ctx context.Context) error {
+	cfg := Config{}
 	host := os.Getenv("NATS_HOST")
 	if host == "" {
 		host = "localhost"
@@ -38,14 +44,14 @@ func run(ctx context.Context) error {
 			port = p
 		}
 	}
-	url := fmt.Sprintf("nats://%s:%d", host, port)
-	nc, err := nats.Connect(url, nats.ReconnectWait(2*time.Second), nats.MaxReconnects(-1))
+	cfg.NatsURL = fmt.Sprintf("nats://%s:%d", host, port)
+	nc, err := nats.Connect(cfg.NatsURL, nats.ReconnectWait(2*time.Second), nats.MaxReconnects(-1))
 	if err != nil {
-		slog.Error("nats connect failed", "url", url, "error", err)
+		slog.Error("nats connect failed", "url", cfg.NatsURL, "error", err)
 		return err
 	}
 	defer nc.Close()
-	slog.Info("nats connected", "url", url)
+	slog.Info("nats connected", "url", cfg.NatsURL)
 
 	ticker := time.NewTicker(1 * time.Second)
 	defer ticker.Stop()
