@@ -144,7 +144,6 @@ services:
       - "8080:80"
     volumes:
       - ./configs/lighttpd.conf:/etc/lighttpd/lighttpd.conf:ro
-      - ./configs/lighttpd-spa.conf:/etc/lighttpd/conf.d/spa.conf:ro
     networks:
       - demo-net
 
@@ -157,7 +156,6 @@ services:
       - "8081:80"
     volumes:
       - ./configs/lighttpd.conf:/etc/lighttpd/lighttpd.conf:ro
-      - ./configs/lighttpd-spa.conf:/etc/lighttpd/conf.d/spa.conf:ro
     networks:
       - demo-net
 
