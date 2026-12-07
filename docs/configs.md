@@ -76,6 +76,7 @@ services:
 | --- | --- | --- | --- | --- |
 | `ADMIN_HOST` | dev/prod | `localhost` (dev), `0.0.0.0` (compose) | admin | Host to bind. |
 | `ADMIN_PORT` | dev/prod | `3000` | admin | Port to bind and publish. |
+| `ADMIN_LOG_LEVEL` | dev/prod | `info` | admin | `debug`, `info`, `warn`, or `error`. |
 | `BENCH_API_HOST` | dev | `localhost` | generator | Bench API host. |
 | `BENCH_API_PORT` | dev | `8080` | generator | Bench API port. |
 | `BENCH_API_LOG_LEVEL` | dev | `info` | bench api | Pino log level. |

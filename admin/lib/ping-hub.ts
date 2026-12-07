@@ -9,6 +9,10 @@ type Listener = (ping: Ping) => void
 export class PingHub {
   private listeners = new Set<Listener>()
 
+  get subscriberCount() {
+    return this.listeners.size
+  }
+
   publish(ping: Ping) {
     for (const listener of this.listeners) {
       listener(ping)

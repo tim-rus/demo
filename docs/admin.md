@@ -63,6 +63,18 @@ Pings enter only through `PingService.Ping`; the home page is read-only. The ser
 
 The publisher is a single in-process `globalThis` singleton. This is intentional for one standalone process. Multiple replicas would need an external pub/sub.
 
+## Logging
+
+The server uses pino with JSON lines on stdout. Levels are `DEBUG`, `INFO`, `WARNING`, and `ERROR`; set the threshold with `ADMIN_LOG_LEVEL` (default `info`). Events:
+
+- `INFO` ping published, including `pingId`, `msg`, and subscriber count.
+- `WARNING` rejected ping (empty message) or SSE keepalive failure.
+- `ERROR` unexpected RPC failure.
+- `DEBUG` SSE keepalive ticks.
+- `INFO` SSE client connected and disconnected.
+
+Dev logs land in `./logs/admin.jsonl` through the Taskfile `tee`. Compose uses the container stdout.
+
 ## Running
 
 ```bash

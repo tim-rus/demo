@@ -1,9 +1,11 @@
 import { createConnectRouter } from "@connectrpc/connect"
+import { ConnectError } from "@connectrpc/connect"
 import {
   universalServerRequestFromFetch,
   universalServerResponseToFetch,
 } from "@connectrpc/connect/protocol"
 
+import { logger } from "@/lib/logger"
 import registerPingService from "@/server/connect"
 
 const router = createConnectRouter()
@@ -20,9 +22,17 @@ if (!handler) {
 const pingHandler = handler
 
 async function route(request: Request) {
-  return universalServerResponseToFetch(
-    await pingHandler(universalServerRequestFromFetch(request, {})),
-  )
+  try {
+    return universalServerResponseToFetch(
+      await pingHandler(universalServerRequestFromFetch(request, {})),
+    )
+  } catch (error) {
+    if (!(error instanceof ConnectError)) {
+      logger.error({ err: error }, "ping rpc failed")
+    }
+
+    throw error
+  }
 }
 
 export const POST = route

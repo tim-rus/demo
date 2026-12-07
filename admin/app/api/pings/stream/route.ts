@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto"
+
+import { logger } from "@/lib/logger"
 import { pingHub } from "@/lib/ping-hub"
 
 export const dynamic = "force-dynamic"
@@ -6,10 +9,18 @@ const HEARTBEAT_MS = 15_000
 
 export function GET(request: Request) {
   const encoder = new TextEncoder()
+  const clientId = randomUUID()
+  let closed = false
   let unsubscribe: (() => void) | undefined
   let heartbeat: ReturnType<typeof setInterval> | undefined
 
   const cleanup = () => {
+    if (closed) {
+      return
+    }
+
+    closed = true
+
     if (heartbeat) {
       clearInterval(heartbeat)
     }
@@ -17,7 +28,11 @@ export function GET(request: Request) {
     unsubscribe?.()
     heartbeat = undefined
     unsubscribe = undefined
+
+    logger.info({ clientId }, "sse client disconnected")
   }
+
+  logger.info({ clientId }, "sse client connected")
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -29,12 +44,20 @@ export function GET(request: Request) {
 
       send("ready", { ok: true })
 
-      unsubscribe = pingHub.subscribe((ping) => send("ping", ping))
+      unsubscribe = pingHub.subscribe((ping) => {
+        try {
+          send("ping", ping)
+        } catch {
+          cleanup()
+        }
+      })
 
       heartbeat = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(": keepalive\n\n"))
+          logger.debug({ clientId }, "sse keepalive")
         } catch {
+          logger.warn({ clientId }, "sse keepalive failed")
           cleanup()
         }
       }, HEARTBEAT_MS)
