@@ -34,6 +34,12 @@ tasks:
     dotenv: ["../../.env.dev"]
     cmd: mkdir -p ../../logs && npm run dev 2>&1 | tee ../../logs/bench-api.jsonl
 
+  dev:admin:
+    desc: "Runs admin in dev mode"
+    dir: ./admin
+    dotenv: ["../.env.dev"]
+    cmd: mkdir -p ../logs && npm run dev 2>&1 | tee ../logs/admin.jsonl
+
   # TESTS
 
   test:
