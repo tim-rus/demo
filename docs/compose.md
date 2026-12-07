@@ -1,0 +1,160 @@
+---
+title: Docker Compose Layout and Rules
+description: File layout, project names, network topology, and naming rules for compose files.
+---
+
+# Docker Compose Layout and Rules
+
+## Files
+
+| File | Mode | Env file | Purpose |
+| --- | --- | --- | --- |
+| `infra/compose.yaml` | prod | `.env` | Whole system in Docker. Driven by `up` / `down`. |
+| `infra/compose.dev.yaml` | dev | `.env.dev` | Dev infrastructure and dev-mode system. Driven by `infra:up` / `infra:down` / `dev`. |
+
+Both files currently live directly in `./infra/`, next to reserved `./infra/docker` and `./infra/configs` folders.
+
+`./infra/compose.yaml` and `./infra/compose.dev.yaml` are skeletons with one `hello` service. Real services are added as systems are built.
+
+## Project names
+
+Compose project name is set explicitly, so Docker does not invent one:
+
+```yaml
+# infra/compose.yaml
+name: demo
+```
+
+```yaml
+# infra/compose.dev.yaml
+name: demo-dev
+```
+
+## Networks
+
+Five networks, one per boundary. Keys are short; `name:` is the full Docker name.
+
+```yaml
+networks:
+  monitor:
+    name: demo-net-dev-monitor
+    driver: bridge
+
+  bench:
+    name: demo-net-dev-bench
+    driver: bridge
+
+  mb:
+    name: demo-net-dev-mb
+    driver: bridge
+
+  mg:
+    name: demo-net-dev-mg
+    driver: bridge
+
+  gb:
+    name: demo-net-dev-gb
+    driver: bridge
+```
+
+Prod file uses the same keys with `demo-net-<name>` (no `-dev`).
+
+| Network | Connects |
+| --- | --- |
+| `monitor` | monitor services |
+| `bench` | testbench services |
+| `mb` | monitor <-> testbench |
+| `mg` | monitor <-> generator |
+| `gb` | generator <-> testbench |
+
+Services join only the networks they need:
+
+```yaml
+services:
+  monitor-dev-api:
+    networks:
+      - monitor
+      - mb
+      - mg
+```
+
+```yaml
+services:
+  bench-dev-api:
+    networks:
+      - bench
+      - mb
+      - gb
+```
+
+```yaml
+services:
+  generator-dev-runner:
+    networks:
+      - mg
+      - gb
+```
+
+## Naming rules
+
+### Networks
+
+- Prod: `demo-net-{monitor|bench|mb|mg|gb}`
+- Dev: `demo-net-dev-{monitor|bench|mb|mg|gb}`
+
+### Services
+
+Template: `{monitor|bench|generator}[-dev]-{service_name}`
+
+Examples:
+
+```text
+monitor-api         # prod
+monitor-dev-api     # dev
+bench-queue         # prod
+bench-dev-queue     # dev
+generator-runner    # prod
+generator-dev-runner # dev
+```
+
+The skeleton uses a generic `hello` service; its container follows the same scheme (`demo-hello` / `demo-dev-hello`).
+
+## Mounts
+
+External folders are **bind-mounted**, never declared as named volumes. Persistent data goes under `./data`, dev logs under `./logs`.
+
+```yaml
+services:
+  bench-dev-db:
+    volumes:
+      - ./data/bench-db:/var/lib/postgresql/data
+```
+
+```yaml
+services:
+  monitor-dev-api:
+    volumes:
+      - ./logs:/logs
+```
+
+## Ports
+
+All ports come from environment variables. No hardcoded host ports.
+
+```yaml
+services:
+  monitor-dev-api:
+    ports:
+      - "${MONITOR_API_PORT}:8080"
+```
+
+Variable definitions: see [configs.md](./configs.md).
+
+## Rules summary
+
+1. Set `name:` explicitly in every compose file.
+2. Declare all five networks with explicit `name:` and `driver: bridge`.
+3. Name services by the `{system}[-dev]-{service}` template.
+4. Bind-mount external folders; do not use named volumes for `./data` or `./logs`.
+5. Read every host port from an env var.
+6. Keep prod and dev files in sync: same structure, `-dev` only in dev names and env file.
