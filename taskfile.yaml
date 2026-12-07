@@ -22,6 +22,11 @@ tasks:
     desc: "Runs system in dev mode"
     cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
 
+  dev:generator:
+    desc: "Runs generator in dev mode"
+    dir: ./generator
+    cmd: mkdir -p ./logs && go run ./cmd/generator 2>&1 | tee ./logs/generator.jsonl
+
   # TESTS
 
   test:
