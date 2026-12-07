@@ -22,6 +22,12 @@ tasks:
     desc: "Runs system in dev mode"
     cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
 
+  # TESTS
+
+  test:
+    desc: "Runs tests"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
 
   # PROD
 
