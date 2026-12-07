@@ -21,6 +21,10 @@ networks:
     name: demo-net-gb
     driver: bridge
 
+  generator:
+    name: demo-net-generator
+    driver: bridge
+
 services:
   hello:
     image: alpine:latest
@@ -32,3 +36,18 @@ services:
       - mb
       - mg
       - gb
+
+  admin:
+    build:
+      context: ..
+      dockerfile: infra/docker/admin.Dockerfile
+    container_name: demo-admin
+    environment:
+      ADMIN_HOST: 0.0.0.0
+      ADMIN_PORT: ${ADMIN_PORT:-3000}
+    ports:
+      - "${ADMIN_PORT:-3000}:${ADMIN_PORT:-3000}"
+    networks:
+      - monitor
+      - bench
+      - generator
