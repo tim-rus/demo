@@ -27,11 +27,22 @@ tasks:
     dir: ./generator
     cmd: mkdir -p ./logs && go run ./cmd/generator 2>&1 | tee ./logs/generator.jsonl
 
+  dev:bench:api:
+    desc: "Runs bench api in dev mode"
+    dir: ./bench/api
+    dotenv: ["../../.env.dev"]
+    cmd: mkdir -p ../../logs && npm run dev 2>&1 | tee ../../logs/bench-api.jsonl
+
   # TESTS
 
   test:
     desc: "Runs tests"
     cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
+  test:bench:api:
+    desc: "Runs bench api tests"
+    dir: ./bench/api
+    cmd: mkdir -p ../../logs && npm test 2>&1 | tee ../../logs/bench-api-test.jsonl
 
 
   # PROD
