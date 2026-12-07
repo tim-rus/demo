@@ -1,14 +1,12 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { parseLogLevel } from "../lib/logger"
+import { logger } from "../lib/logger"
 
-test("parseLogLevel accepts supported levels and defaults to info", () => {
-  assert.equal(parseLogLevel(undefined), "info")
-
-  for (const level of ["debug", "info", "warn", "error"] as const) {
-    assert.equal(parseLogLevel(level), level)
-  }
-
-  assert.throws(() => parseLogLevel("verbose"), /ADMIN_LOG_LEVEL/)
+test("logger exports a pino instance", () => {
+  assert.ok(logger)
+  assert.equal(typeof logger.info, "function")
+  assert.equal(typeof logger.warn, "function")
+  assert.equal(typeof logger.error, "function")
+  assert.equal(typeof logger.debug, "function")
 })

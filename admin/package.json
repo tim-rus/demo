@@ -4,9 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname \"${ADMIN_HOST:-0.0.0.0}\" --port \"${ADMIN_PORT:-3000}\"",
+    "dev": "NODE_OPTIONS='--require ./logger-preload.cjs' next dev --hostname \"${ADMIN_HOST:-0.0.0.0}\" --port \"${ADMIN_PORT:-3000}\"",
     "build": "next build",
-    "start": "next start --hostname \"${ADMIN_HOST:-0.0.0.0}\" --port \"${ADMIN_PORT:-3000}\"",
+    "start": "NODE_OPTIONS='--require ./logger-preload.cjs' next start --hostname \"${ADMIN_HOST:-0.0.0.0}\" --port \"${ADMIN_PORT:-3000}\"",
     "test": "tsx --test test/*.test.ts",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
