@@ -1,3 +1,38 @@
 version: 3
 
+set: [pipefail]
+
 tasks:
+
+
+  # DEV MODE
+
+  infra:up:
+    desc: "Ups dev mode infrastructure"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
+  infra:down:
+    desc: "Downs dev mode infrastructure"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
+  dev:
+    desc: "Runs system in dev mode"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
+
+  # PROD
+
+  up:
+    desc: "Ups system in Docker Compose"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
+  down:
+    desc: "Downs system in Docker Compose"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+
+
+  # CONTRACTS
+
+  proto:
+    desc: "Generates proto code"
+    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
