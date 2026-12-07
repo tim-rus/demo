@@ -34,6 +34,33 @@ name: demo-dev
 
 Five networks, one per boundary. Keys are short; `name:` is the full Docker name.
 
+Prod (`infra/compose.yaml`):
+
+```yaml
+networks:
+  monitor:
+    name: demo-net-monitor
+    driver: bridge
+
+  bench:
+    name: demo-net-bench
+    driver: bridge
+
+  mb:
+    name: demo-net-mb
+    driver: bridge
+
+  mg:
+    name: demo-net-mg
+    driver: bridge
+
+  gb:
+    name: demo-net-gb
+    driver: bridge
+```
+
+Dev (`infra/compose.dev.yaml`) repeats the same keys with `-dev` inserted after `demo-net`:
+
 ```yaml
 networks:
   monitor:
@@ -44,20 +71,8 @@ networks:
     name: demo-net-dev-bench
     driver: bridge
 
-  mb:
-    name: demo-net-dev-mb
-    driver: bridge
-
-  mg:
-    name: demo-net-dev-mg
-    driver: bridge
-
-  gb:
-    name: demo-net-dev-gb
-    driver: bridge
+  # same for mb, mg, gb
 ```
-
-Prod file uses the same keys with `demo-net-<name>` (no `-dev`).
 
 | Network | Connects |
 | --- | --- |
@@ -121,7 +136,7 @@ The skeleton uses a generic `hello` service; its container follows the same sche
 
 ## Mounts
 
-External folders are **bind-mounted**, never declared as named volumes. Persistent data goes under `./data`, dev logs under `./logs`.
+External folders are **bind-mounted**, never declared as named volumes. Persistent data goes under `./data`.
 
 ```yaml
 services:
@@ -130,22 +145,24 @@ services:
       - ./data/bench-db:/var/lib/postgresql/data
 ```
 
-```yaml
-services:
-  monitor-dev-api:
-    volumes:
-      - ./logs:/logs
-```
-
 ## Ports
 
-All ports come from environment variables. No hardcoded host ports.
+Host and container ports come from the same env var, so compose and app config stay in sync.
 
 ```yaml
 services:
   monitor-dev-api:
     ports:
-      - "${MONITOR_API_PORT}:8080"
+      - "${MONITOR_API_PORT}:${MONITOR_API_PORT}"
+```
+
+Services that do not run in dev mode (infrastructure mainly) may hardcode the container port:
+
+```yaml
+services:
+  bench-db:
+    ports:
+      - "${BENCH_DB_PORT}:5432"
 ```
 
 Variable definitions: see [configs.md](./configs.md).
@@ -155,6 +172,6 @@ Variable definitions: see [configs.md](./configs.md).
 1. Set `name:` explicitly in every compose file.
 2. Declare all five networks with explicit `name:` and `driver: bridge`.
 3. Name services by the `{system}[-dev]-{service}` template.
-4. Bind-mount external folders; do not use named volumes for `./data` or `./logs`.
-5. Read every host port from an env var.
+4. Bind-mount external folders; do not use named volumes.
+5. Read host ports from env vars; use the same var for the container port when the service runs in dev mode.
 6. Keep prod and dev files in sync: same structure, `-dev` only in dev names and env file.

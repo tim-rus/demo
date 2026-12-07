@@ -24,16 +24,25 @@ Rules:
 
 ## Ports
 
-All host ports come from environment variables. No hardcoded ports in compose files.
+All ports come from environment variables. One var sets both host and container side, so compose and app config agree.
 
 ```yaml
 services:
   monitor-dev-api:
     ports:
-      - "${MONITOR_API_PORT}:8080"
+      - "${MONITOR_API_PORT}:${MONITOR_API_PORT}"
 ```
 
-Naming convention: `{SYSTEM}_{COMPONENT}_PORT`, for example `MONITOR_API_PORT`, `BENCH_API_PORT`. Container-internal ports may stay literal.
+Naming convention: `{SYSTEM}_{COMPONENT}_PORT`, for example `MONITOR_API_PORT`, `BENCH_API_PORT`.
+
+Services that do not run in dev mode (infrastructure mainly) may hardcode the container port:
+
+```yaml
+services:
+  bench-db:
+    ports:
+      - "${BENCH_DB_PORT}:5432"
+```
 
 ## Config folders
 
@@ -45,7 +54,7 @@ Naming convention: `{SYSTEM}_{COMPONENT}_PORT`, for example `MONITOR_API_PORT`, 
 ```
 
 - `./data` is bind-mounted into containers; it holds persistent state.
-- `./logs` receives dev log streams via `tee`.
+- `./logs` receives dev log streams from Taskfile tasks via `tee`.
 - `./infra/configs` is reserved for config files mounted into services.
 - `./infra/docker` is reserved for Docker-related supporting files.
 
@@ -61,5 +70,5 @@ tbd — no variables defined yet. Add rows as services land:
 
 1. All ports from env vars.
 2. `.env` for prod, `.env.dev` for dev, `.env.example` as key reference.
-3. Bind mounts for `./data` and `./logs`; no named volumes.
+3. Bind mounts for `./data`; no named volumes.
 4. Config values that are not secrets may live in `./infra/configs`.

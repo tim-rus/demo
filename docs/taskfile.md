@@ -5,19 +5,11 @@ description: Taskfile conventions, task groups, and the current task list.
 
 # Taskfile Rules and Tasks
 
-## File
-
-Root `taskfile.yaml`, Taskfile v3, `pipefail` enabled:
-
-```yaml
-version: 3
-
-set: [pipefail]
-```
-
-Group tasks with comment headers (`# DEV MODE`, `# TESTS`, `# PROD`, `# CONTRACTS`). Use `desc:` with an imperative phrase.
+Root `taskfile.yaml` uses Taskfile v3 with `set: [pipefail]` enabled.
 
 ## Task groups
+
+Group tasks with comment headers (`# DEV MODE`, `# TESTS`, `# PROD`, `# CONTRACTS`). Use `desc:` with an imperative phrase.
 
 | Group | Tasks | Purpose |
 | --- | --- | --- |

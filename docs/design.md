@@ -39,7 +39,13 @@ Parametrized load generator that reproduces user scenarios and load profiles.
 
 ## Transport
 
-Service-to-service and UI communication uses **connectrpc**, not raw WebSockets. The UI needs streaming, and connectrpc covers it without custom WebSocket plumbing.
+Communication uses several transports:
+
+- **connectrpc** for service-to-service calls and UI streaming.
+- **REST** for regular request/response traffic.
+- **SSE** probably for browser-side event streams.
+
+Raw WebSockets are avoided: connectrpc covers streaming without custom WebSocket plumbing.
 
 Contracts live in `./contracts`:
 
@@ -91,16 +97,6 @@ Notes:
 - Root `.env`, `.env.dev`, and `.env.example` exist but are empty.
 
 ## Data flow
-
-```text
-generator --> testbench --> monitor
-                 ^            |
-                 |            v
-                 +------ telemetry / traces
-                              |
-                              v
-                           AI assistant
-```
 
 - `generator` sends traffic to `testbench`.
 - `testbench` serves as the monitored system.

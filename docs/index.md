@@ -33,5 +33,4 @@ Docs in this folder are primarily for AI agents. `README.md` in the repo root is
 ## Conventions used in these docs
 
 - Examples are illustrative, not copied from final code.
-- `tbd` marks a decision not yet recorded in `DEVLOG.md`.
-- Authoritative rules live in `DEVLOG.md`; if a doc disagrees with it, `DEVLOG.md` wins.
+- `tbd` marks an undecided point.
