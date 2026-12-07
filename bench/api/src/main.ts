@@ -1,4 +1,5 @@
 import { buildApp } from "./app.js";
+import { logger } from "./logger.js";
 
 const host = process.env.BENCH_API_HOST;
 const port = Number(process.env.BENCH_API_PORT);
@@ -11,7 +12,8 @@ const app = buildApp();
 
 try {
   await app.listen({ host, port });
+  logger.info({ host, port }, "bench api listening");
 } catch (error) {
-  app.log.error(error);
+  logger.error(error);
   process.exit(1);
 }

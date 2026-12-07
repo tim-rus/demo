@@ -1,9 +1,10 @@
 import Fastify from "fastify";
 import { randomUUID } from "node:crypto";
+import { logger } from "./logger.js";
 
 export function buildApp() {
   const app = Fastify({
-    logger: true,
+    loggerInstance: logger,
     genReqId: () => randomUUID(),
   });
 
