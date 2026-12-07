@@ -23,6 +23,8 @@ A working standalone `admin` service at `./admin`: a Next.js (TypeScript) app us
 - [Research ConnectRPC in Next.js](./issues/01-research-connect-next.md): use `createConnectRouter` + the universal fetch bridge in an App Router route; connect-es v2 codegen needs only `protoc-gen-es`; SSE is a `ReadableStream` with a `globalThis` publisher.
 - [Scaffold the admin Next.js app](./issues/02-scaffold-admin.md): Next.js 16.4.6 + shadcn `vega` (Base UI) at `./admin`, zustand installed, `output: "standalone"`, `dev:admin` task.
 - [Ping contract, service, and live feed](./issues/03-ping-contract-and-feed.md): `admin.v1.PingService/Ping` over Connect, empty msg rejected, SSE stream with no history, zustand feed verified live and newest-first in the browser.
+- [Docker, compose, and environment wiring](./issues/04-docker-compose-env.md): multi-stage standalone image, `admin` service in prod and dev compose, new `generator` network, `ADMIN_HOST` / `ADMIN_PORT` in `.env.example`; image built and container ping verified.
+- [Docs and visual check](./issues/05-docs-and-visual-check.md): new `docs/admin.md`, updates across design/compose/configs/taskfile/tests; `task dev:admin`, `task proto`, `task test:admin`, and the live browser feed all verified.
 
 ## Not yet specified
 

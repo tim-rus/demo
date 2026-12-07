@@ -13,7 +13,7 @@ description: Environment file layout, which file each mode uses, and configurati
 | `.env.dev` | dev | `infra:up`, `dev`, `--env-file .env.dev` |
 | `.env.example` | template | Documentation of required keys |
 
-All three are currently empty at the repo root.
+`.env` and `.env.dev` are local runtime files. `.env.example` is the key reference and is safe to commit.
 
 Rules:
 
@@ -44,6 +44,18 @@ services:
       - "${BENCH_DB_PORT}:5432"
 ```
 
+The admin service binds inside the container, so compose sets `ADMIN_HOST=0.0.0.0` and maps `ADMIN_PORT` on both sides.
+
+```yaml
+services:
+  admin:
+    environment:
+      ADMIN_HOST: 0.0.0.0
+      ADMIN_PORT: ${ADMIN_PORT:-3000}
+    ports:
+      - "${ADMIN_PORT:-3000}:${ADMIN_PORT:-3000}"
+```
+
 ## Config folders
 
 ```text
@@ -56,15 +68,17 @@ services:
 - `./data` is bind-mounted into containers; it holds persistent state.
 - `./logs` receives dev log streams from Taskfile tasks via `tee`.
 - `./infra/configs` is reserved for config files mounted into services.
-- `./infra/docker` is reserved for Docker-related supporting files.
+- `./infra/docker` holds service images, such as `admin.Dockerfile`.
 
 ## Variables
 
-tbd — no variables defined yet. Add rows as services land:
-
 | Variable | Mode | Default | Used by | Purpose |
 | --- | --- | --- | --- | --- |
-| tbd | tbd | tbd | tbd | tbd |
+| `ADMIN_HOST` | dev/prod | `localhost` (dev), `0.0.0.0` (compose) | admin | Host to bind. |
+| `ADMIN_PORT` | dev/prod | `3000` | admin | Port to bind and publish. |
+| `BENCH_API_HOST` | dev | `localhost` | generator | Bench API host. |
+| `BENCH_API_PORT` | dev | `8080` | generator | Bench API port. |
+| `BENCH_API_LOG_LEVEL` | dev | `info` | bench api | Pino log level. |
 
 ## Rules summary
 

@@ -37,13 +37,17 @@ Distributed request processing system that simulates a real product:
 
 Parametrized load generator that reproduces user scenarios and load profiles.
 
+### admin — standalone operator console
+
+Next.js service with its own Connect `PingService` and a live ping feed. It is independent of the three main subsystems and is used as a small, self-contained UI target. See [admin.md](./admin.md).
+
 ## Transport
 
 Communication uses several transports:
 
-- **connectrpc** for service-to-service calls and UI streaming.
+- **connectrpc** for service-to-service calls, including `admin.v1.PingService`.
 - **REST** for regular request/response traffic.
-- **SSE** probably for browser-side event streams.
+- **SSE** for browser-side event streams, such as the admin ping feed.
 
 Raw WebSockets are avoided: connectrpc covers streaming without custom WebSocket plumbing.
 
@@ -66,6 +70,7 @@ Monorepo with three systems, infrastructure, contracts, and dev artifacts:
   /monitor      # platform
   /testbench    # monitoring target
   /generator    # traffic generation
+  /admin        # standalone admin UI + PingService
 
   /infra
     /docker
@@ -92,15 +97,16 @@ Monorepo with three systems, infrastructure, contracts, and dev artifacts:
 
 Notes:
 
-- Compose files currently sit directly in `./infra/` (`compose.yaml`, `compose.dev.yaml`). `./infra/docker` and `./infra/configs` are reserved for supporting files.
-- Both compose files are skeletons with a single `hello` service; real services are added per system.
-- Root `.env`, `.env.dev`, and `.env.example` exist but are empty.
+- Compose files currently sit directly in `./infra/` (`compose.yaml`, `compose.dev.yaml`). `./infra/docker` holds images such as `admin.Dockerfile`; `./infra/configs` is reserved for supporting files.
+- Both compose files contain the `hello` placeholder and the `admin` service; real services are added per system.
+- Root `.env` and `.env.dev` are local runtime files; `.env.example` lists the required keys.
 
 ## Data flow
 
 - `generator` sends traffic to `testbench`.
 - `testbench` serves as the monitored system.
 - `monitor` collects telemetry and traces, visualizes them, and feeds the AI assistant.
+- `admin` accepts pings through its Connect API and streams them to its own UI over SSE.
 
 Exact protocols and component split inside each system: tbd.
 

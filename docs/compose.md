@@ -12,9 +12,9 @@ description: File layout, project names, network topology, and naming rules for 
 | `infra/compose.yaml` | prod | `.env` | Whole system in Docker. Driven by `up` / `down`. |
 | `infra/compose.dev.yaml` | dev | `.env.dev` | Dev infrastructure and dev-mode system. Driven by `infra:up` / `infra:down` / `dev`. |
 
-Both files currently live directly in `./infra/`, next to reserved `./infra/docker` and `./infra/configs` folders.
+Both files currently live directly in `./infra/`, next to `./infra/docker` (service images) and `./infra/configs` (reserved).
 
-`./infra/compose.yaml` and `./infra/compose.dev.yaml` are skeletons with one `hello` service. Real services are added as systems are built.
+Both files contain the `hello` placeholder and the `admin` service. Real services are added as systems are built.
 
 ## Project names
 
@@ -32,7 +32,7 @@ name: demo-dev
 
 ## Networks
 
-Five networks, one per boundary. Keys are short; `name:` is the full Docker name.
+Six networks, one per boundary. Keys are short; `name:` is the full Docker name.
 
 Prod (`infra/compose.yaml`):
 
@@ -57,6 +57,10 @@ networks:
   gb:
     name: demo-net-gb
     driver: bridge
+
+  generator:
+    name: demo-net-generator
+    driver: bridge
 ```
 
 Dev (`infra/compose.dev.yaml`) repeats the same keys with `-dev` inserted after `demo-net`:
@@ -71,7 +75,7 @@ networks:
     name: demo-net-dev-bench
     driver: bridge
 
-  # same for mb, mg, gb
+  # same for mb, mg, gb, generator
 ```
 
 | Network | Connects |
@@ -81,6 +85,7 @@ networks:
 | `mb` | monitor <-> testbench |
 | `mg` | monitor <-> generator |
 | `gb` | generator <-> testbench |
+| `generator` | generator services and the admin console |
 
 Services join only the networks they need:
 
@@ -110,6 +115,15 @@ services:
       - gb
 ```
 
+```yaml
+services:
+  admin:
+    networks:
+      - monitor
+      - bench
+      - generator
+```
+
 ## Naming rules
 
 ### Networks
@@ -132,7 +146,7 @@ generator-runner    # prod
 generator-dev-runner # dev
 ```
 
-The skeleton uses a generic `hello` service; its container follows the same scheme (`demo-hello` / `demo-dev-hello`).
+The standalone admin service keeps the plain name `admin` in both files. Containers follow the scheme: `demo-admin` / `demo-dev-admin`. The `hello` placeholder follows the same scheme (`demo-hello` / `demo-dev-hello`).
 
 ## Mounts
 
@@ -170,7 +184,7 @@ Variable definitions: see [configs.md](./configs.md).
 ## Rules summary
 
 1. Set `name:` explicitly in every compose file.
-2. Declare all five networks with explicit `name:` and `driver: bridge`.
+2. Declare all six networks with explicit `name:` and `driver: bridge`.
 3. Name services by the `{system}[-dev]-{service}` template.
 4. Bind-mount external folders; do not use named volumes.
 5. Read host ports from env vars; use the same var for the container port when the service runs in dev mode.

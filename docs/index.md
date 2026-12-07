@@ -16,6 +16,7 @@ Docs in this folder are primarily for AI agents. `README.md` in the repo root is
 | [taskfile.md](./taskfile.md) | Taskfile conventions and the task list. |
 | [configs.md](./configs.md) | Environment files, config locations, and variables. |
 | [tests.md](./tests.md) | Test task rules. |
+| [admin.md](./admin.md) | Standalone admin UI, PingService, and live SSE feed. |
 
 ## Quick map
 
@@ -23,6 +24,7 @@ Docs in this folder are primarily for AI agents. `README.md` in the repo root is
 ./monitor      observability platform (UI, tracing, AI assistant)
 ./testbench    monitoring target (distributed request processing)
 ./generator    traffic generator
+./admin        standalone admin UI + PingService
 ./infra        docker compose files, configs
 ./contracts    protobuf contracts, buf configs
 ./data         persistent data bind mounts

@@ -10,4 +10,8 @@ Add `./infra/docker/admin.Dockerfile` (multi-stage; Next standalone runtime) and
 
 ## Answer
 
-Pending.
+- `infra/docker/admin.Dockerfile`: multi-stage `node:24-alpine`, `npm ci`, `next build`, standalone runner as `node` user. `CMD` maps `ADMIN_HOST` / `ADMIN_PORT` to the standalone `HOSTNAME` / `PORT`.
+- Both compose files: added `generator` network (`demo-net-generator`, `demo-net-dev-generator`) and the `admin` service (`demo-admin` / `demo-dev-admin`). Admin joins `monitor`, `bench`, `generator`. Ports use `${ADMIN_PORT:-3000}` on both sides; container host is `0.0.0.0`.
+- `.env.example` now documents `ADMIN_HOST=localhost` and `ADMIN_PORT=3000`. `.env` / `.env.dev` untouched.
+- Added root `.dockerignore` so the repo-root build context excludes `node_modules`, `.next`, logs, data, prompts, and scratch.
+- Verified: `docker compose config` passes for both files; `docker build` succeeds; the container answers `Ping` with `200 {}`.

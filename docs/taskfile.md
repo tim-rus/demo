@@ -14,10 +14,10 @@ Group tasks with comment headers (`# DEV MODE`, `# TESTS`, `# PROD`, `# CONTRACT
 | Group | Tasks | Purpose |
 | --- | --- | --- |
 | dev infra | `infra:up`, `infra:down` | Run/stop dev infrastructure (DB, message broker, etc.) in Docker. |
-| dev | `dev`, `dev:*` | Run the system in dev mode. |
+| dev | `dev`, `dev:*` | Run the system in dev mode, including `dev:admin`, `dev:generator`, `dev:bench:api`. |
 | prod | `up`, `down` | Run/stop the whole system in Docker. |
-| contracts | `proto`, `proto:*` | Generate protobuf code. |
-| tests | `test`, `test:*` | Run tests. |
+| contracts | `proto`, `proto:*` | Generate protobuf code (`proto` runs `buf generate`). |
+| tests | `test`, `test:*` | Run tests, including `test:admin` and `test:bench:api`. |
 
 `setup` may be added later; not part of the current scheme.
 
@@ -44,6 +44,16 @@ Note: current skeleton passes `.env` here while `infra:up` passes `.env.dev`. De
 
 Runs the system in dev mode. Currently a stub writing `./logs/dummy.log`.
 
+### `dev:admin`
+
+Runs the admin service from `./admin` on the host, logging to `./logs/admin.jsonl`:
+
+```bash
+cd ./admin && npm run dev
+```
+
+Environment comes from `.env.dev` (`ADMIN_HOST`, `ADMIN_PORT`), with defaults `0.0.0.0` and `3000`.
+
 ### `up` / `down`
 
 Prod lifecycle. `up` adds `-d --build --wait`.
@@ -53,9 +63,19 @@ docker compose --env-file .env -f ./infra/compose.yaml up -d --build --wait
 docker compose --env-file .env -f ./infra/compose.yaml down --remove-orphans
 ```
 
-### `test` / `proto`
+### `test` / `test:admin`
 
-Both are stubs writing `./logs/dummy.log`.
+`test` is still a stub writing `./logs/dummy.log`. `test:admin` runs the admin ping hub tests and logs to `./logs/admin-test.jsonl`.
+
+### `proto`
+
+Generates TypeScript from `contracts/proto` into `admin/gen` and logs to `./logs/proto.jsonl`:
+
+```bash
+cd ./contracts && buf generate
+```
+
+Run it after any proto change; commit the generated files.
 
 ## Env files
 
@@ -77,7 +97,7 @@ Current stubs create `./logs` and tee into `./logs/dummy.log`:
 mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
 ```
 
-When implementing a task, keep the `mkdir -p ./logs` + `tee` pattern and replace `dummy` with the service name.
+When implementing a task, keep the `mkdir -p ./logs` + `tee` pattern and replace `dummy` with the service name. Current service logs: `admin.jsonl`, `generator.jsonl`, `bench-api.jsonl`, `admin-test.jsonl`, `bench-api-test.jsonl`, `proto.jsonl`.
 
 ## Planned expansions
 
