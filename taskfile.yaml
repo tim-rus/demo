@@ -51,6 +51,11 @@ tasks:
     dir: ./bench/api
     cmd: mkdir -p ../../logs && npm test 2>&1 | tee ../../logs/bench-api-test.jsonl
 
+  test:admin:
+    desc: "Runs admin tests"
+    dir: ./admin
+    cmd: mkdir -p ../logs && npm test 2>&1 | tee ../logs/admin-test.jsonl
+
 
   # PROD
 
@@ -67,4 +72,5 @@ tasks:
 
   proto:
     desc: "Generates proto code"
-    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+    dir: ./contracts
+    cmd: mkdir -p ../logs && buf generate 2>&1 | tee ../logs/proto.jsonl

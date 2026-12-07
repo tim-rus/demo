@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package admin.v1;
+
+message PingRequest {
+  string msg = 1;
+}
+
+message PingResponse {}
+
+service PingService {
+  rpc Ping(PingRequest) returns (PingResponse);
+}
