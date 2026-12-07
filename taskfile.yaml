@@ -9,11 +9,14 @@ tasks:
 
   infra:up:
     desc: "Ups dev mode infrastructure"
-    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+    cmd: |
+      docker compose --env-file .env.dev -f ./infra/compose.dev.yaml up --build --wait && \
+      docker compose --env-file .env.dev -f ./infra/compose.dev.yaml logs -f
+
 
   infra:down:
     desc: "Downs dev mode infrastructure"
-    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+    cmd: docker compose --env-file .env -f ./infra/compose.dev.yaml down --remove-orphans
 
   dev:
     desc: "Runs system in dev mode"
@@ -24,11 +27,11 @@ tasks:
 
   up:
     desc: "Ups system in Docker Compose"
-    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+    cmd: docker compose --env-file .env -f ./infra/compose.yaml up -d --build --wait
 
   down:
     desc: "Downs system in Docker Compose"
-    cmd: mkdir -p ./logs && echo "not implemented" 2>&1 | tee ./logs/dummy.log
+    cmd: docker compose --env-file .env -f ./infra/compose.yaml down --remove-orphans
 
 
   # CONTRACTS

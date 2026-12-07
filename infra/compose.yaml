@@ -1,0 +1,34 @@
+name: demo
+
+networks:
+  monitor:
+    name: demo-net-monitor
+    driver: bridge
+
+  bench:
+    name: demo-net-bench
+    driver: bridge
+
+  mb:
+    name: demo-net-mb
+    driver: bridge
+
+  mg:
+    name: demo-net-mg
+    driver: bridge
+
+  gb:
+    name: demo-net-gb
+    driver: bridge
+
+services:
+  hello:
+    image: alpine:latest
+    container_name: demo-hello
+    command: sh -c 'echo "hello world from demo" && sleep infinity'
+    networks:
+      - monitor
+      - bench
+      - mb
+      - mg
+      - gb
