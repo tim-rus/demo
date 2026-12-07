@@ -16,7 +16,8 @@ ENV NODE_ENV=production
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/logger-preload.cjs ./logger-preload.cjs
 
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "HOSTNAME=${ADMIN_HOST:-0.0.0.0} PORT=${ADMIN_PORT:-3000} node server.js"]
+CMD ["sh", "-c", "HOSTNAME=${ADMIN_HOST:-0.0.0.0} PORT=${ADMIN_PORT:-3000} node --require ./logger-preload.cjs server.js"]
