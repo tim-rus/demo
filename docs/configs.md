@@ -92,6 +92,9 @@ Vector parses JSON lines, uses logger `time` and `msg` as `timestamp` and `messa
 | `INFRA_SURREALDB_DB` | dev/prod | `demo` | callers | SurrealDB database. |
 | `INFRA_SURREALDB_USER` | dev/prod | `root` | SurrealDB, callers | SurrealDB root username. |
 | `INFRA_SURREALDB_PASSWORD` | dev/prod | `change-me` | SurrealDB, callers | SurrealDB root password. Set a private value in local runtime env files. |
+| `MONITOR_UI_HOST` | dev/prod | `127.0.0.1` (dev), `0.0.0.0` (compose) | monitor ui | Host to bind. |
+| `MONITOR_UI_PORT` | dev/prod | `5173` (dev), `3001` (compose) | monitor ui | Port to bind and publish. |
+| `VITE_MONITOR_UI_API_BASE_URL` | dev/prod | `http://localhost:8080` | monitor ui | API base URL, baked in at build time. Imported in `src/config.ts`; not used yet. |
 | `BENCH_API_HOST` | dev | `localhost` | generator | Bench API host. |
 | `BENCH_API_PORT` | dev | `8080` | generator | Bench API port. |
 | `BENCH_API_LOG_LEVEL` | dev | `info` | bench api | Pino log level. |

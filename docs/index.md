@@ -17,11 +17,13 @@ Docs in this folder are primarily for AI agents. `README.md` in the repo root is
 | [configs.md](./configs.md) | Environment files, config locations, and variables. |
 | [tests.md](./tests.md) | Test task rules. |
 | [admin.md](./admin.md) | Standalone admin UI, PingService, and live SSE feed. |
+| [monitor-ui.md](./monitor-ui.md) | Monitor React SPA: stack, routes, dev task, lighttpd prod image. |
 
 ## Quick map
 
 ```text
 ./admin        admin's ui
+./monitor/ui   monitor React SPA (see monitor-ui.md)
 ./monitor      observability platform (UI, tracing, AI assistant)
 ./testbench    monitoring target (distributed request processing)
 ./generator    traffic generator

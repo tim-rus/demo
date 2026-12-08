@@ -14,7 +14,7 @@ Group tasks with comment headers (`# DEV MODE`, `# TESTS`, `# PROD`, `# CONTRACT
 | Group | Tasks | Purpose |
 | --- | --- | --- |
 | dev infra | `infra:up`, `infra:down` | Run/stop dev infrastructure (DB, message broker, etc.) in Docker. |
-| dev | `dev`, `dev:*` | Run the system in dev mode, including `dev:admin`, `dev:generator`, `dev:bench:api`. |
+| dev | `dev`, `dev:*` | Run the system in dev mode, including `dev:admin`, `dev:monitor:ui`, `dev:generator`, `dev:bench:api`. |
 | prod | `up`, `down` | Run/stop the whole system in Docker. |
 | contracts | `proto`, `proto:*` | Generate protobuf code (`proto` runs `buf generate`). |
 | tests | `test`, `test:*` | Run tests, including `test:admin` and `test:bench:api`. |
