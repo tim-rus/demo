@@ -67,8 +67,11 @@ services:
 
 - `./data` is bind-mounted into containers; it holds persistent state.
 - `./logs` receives dev log streams from Taskfile tasks via `tee`.
-- `./infra/configs` is reserved for config files mounted into services.
+- `./data/logs`, `./data/vector`, and `./data/nats` persist VictoriaLogs, Vector, and NATS data respectively.
+- `./infra/configs` holds config files mounted into services, including Vector's pipeline.
 - `./infra/docker` holds service images, such as `admin.Dockerfile`.
+
+Vector parses JSON lines, normalizes `timestamp`, `service`, `level`, and `message`, preserves other fields, and drops malformed lines. Prod collects Docker logs from its Compose project; dev also reads `./logs/*`. Vector needs `/var/run/docker.sock`; socket access grants broad Docker daemon control, so do not expose this collector to untrusted workloads.
 
 ## Variables
 
@@ -77,9 +80,17 @@ services:
 | `ADMIN_HOST` | dev/prod | `localhost` (dev), `0.0.0.0` (compose) | admin | Host to bind. |
 | `ADMIN_PORT` | dev/prod | `3000` | admin | Port to bind and publish. |
 | `ADMIN_LOG_LEVEL` | dev/prod | `info` | admin | `debug`, `info`, `warn`, or `error`. |
+| `INFRA_VICTORIA_LOGS_HOST` | dev/prod | `victoria-logs` in Compose; `localhost` for host-run dev apps | admin | VictoriaLogs address. |
+| `INFRA_VICTORIA_LOGS_PORT` | dev/prod | `9428` | VictoriaLogs, Vector, admin | VictoriaLogs listener and published port. |
+| `INFRA_VECTOR_HOST` | dev/prod | `vector` in Compose | callers | Private Vector API address; no host port is published. |
+| `INFRA_VECTOR_PORT` | dev/prod | `8686` | callers | Private Vector API port. |
+| `INFRA_NATS_HOST` | dev/prod | `nats` in Compose; `localhost` for host-run dev apps | admin | NATS client address. |
+| `INFRA_NATS_PORT` | dev/prod | `4222` | NATS, admin | NATS client listener and published port. |
 | `BENCH_API_HOST` | dev | `localhost` | generator | Bench API host. |
 | `BENCH_API_PORT` | dev | `8080` | generator | Bench API port. |
 | `BENCH_API_LOG_LEVEL` | dev | `info` | bench api | Pino log level. |
+
+When running an app directly on the host in dev mode, set `INFRA_VICTORIA_LOGS_HOST=localhost` and `INFRA_NATS_HOST=localhost`; Compose service DNS names only resolve inside Docker networks.
 
 ## Rules summary
 

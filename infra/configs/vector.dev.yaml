@@ -1,0 +1,49 @@
+data_dir: /var/lib/vector
+
+api:
+  enabled: true
+  address: 0.0.0.0:${INFRA_VECTOR_PORT}
+
+sources:
+  docker_logs:
+    type: docker_logs
+    include_labels:
+      - com.docker.compose.project=${VECTOR_PROJECT}
+  dev_logs:
+    type: file
+    include:
+      - /logs/*
+    read_from: beginning
+
+transforms:
+  normalize_logs:
+    type: remap
+    inputs:
+      - docker_logs
+      - dev_logs
+    drop_on_error: true
+    source: |
+      parsed = object!(parse_json!(.message))
+      . = merge!(object!(.), parsed)
+      if !exists(.service) {
+        .service = if exists(.container_name) { .container_name } else if exists(.file) { .file } else { "unknown" }
+      }
+      if !exists(.level) { .level = "info" }
+      if !exists(.timestamp) { .timestamp = now() }
+      if exists(.message) { .message = to_string!(.message) } else { .message = "" }
+
+sinks:
+  victoria_logs:
+    type: elasticsearch
+    inputs:
+      - normalize_logs
+    endpoints:
+      - http://victoria-logs:${INFRA_VICTORIA_LOGS_PORT}/insert/elasticsearch/
+    api_version: v8
+    query:
+      _time_field: timestamp
+      _msg_field: message
+    healthcheck:
+      enabled: false
+    bulk:
+      index: logs-%Y.%m.%d

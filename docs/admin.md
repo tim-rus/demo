@@ -93,4 +93,4 @@ Compose runs the same standalone image in prod and dev:
 docker compose --env-file .env -f ./infra/compose.yaml up --build admin
 ```
 
-The service joins the `monitor`, `bench`, and `generator` networks. See [compose.md](./compose.md).
+The service joins the `monitor`, `bench`, and `generator` networks. Compose provides `INFRA_VICTORIA_LOGS_HOST` / `INFRA_VICTORIA_LOGS_PORT` and `INFRA_NATS_HOST` / `INFRA_NATS_PORT` as connection settings only; admin does not yet publish or consume NATS messages. Host-run dev apps should use `localhost` for these service hosts. See [configs.md](./configs.md) and [compose.md](./compose.md).

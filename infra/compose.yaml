@@ -26,8 +26,54 @@ networks:
     driver: bridge
 
 services:
+  victoria-logs:
+    image: victoriametrics/victoria-logs:v1.55.0
+    container_name: demo-victoria-logs
+    command:
+      - -storageDataPath=/victoria-logs-data
+      - -httpListenAddr=:${INFRA_VICTORIA_LOGS_PORT:-9428}
+    ports:
+      - "${INFRA_VICTORIA_LOGS_PORT:-9428}:${INFRA_VICTORIA_LOGS_PORT:-9428}"
+    volumes:
+      - ../data/logs:/victoria-logs-data
+    networks:
+      - monitor
+
+  vector:
+    image: timberio/vector:0.63.0-alpine
+    container_name: demo-vector
+    environment:
+      INFRA_VICTORIA_LOGS_PORT: ${INFRA_VICTORIA_LOGS_PORT:-9428}
+      INFRA_VECTOR_PORT: ${INFRA_VECTOR_PORT:-8686}
+      VECTOR_PROJECT: demo
+    command:
+      - --config
+      - /etc/vector/vector.yaml
+      - --dangerously-allow-env-var-interpolation
+    volumes:
+      - ./configs/vector.yaml:/etc/vector/vector.yaml:ro
+      - ../data/vector:/var/lib/vector
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - monitor
+
+  nats:
+    image: nats:2.15.3
+    container_name: demo-nats
+    command:
+      - --jetstream
+      - --store_dir=/data
+      - --port
+      - ${INFRA_NATS_PORT:-4222}
+    ports:
+      - "${INFRA_NATS_PORT:-4222}:${INFRA_NATS_PORT:-4222}"
+    volumes:
+      - ../data/nats:/data
+    networks:
+      - monitor
+
   hello:
-    image: alpine:latest
+    image: alpine:3.25.0
     container_name: demo-hello
     command: sh -c 'echo "hello world from demo" && sleep infinity'
     networks:
@@ -45,6 +91,10 @@ services:
     environment:
       ADMIN_HOST: 0.0.0.0
       ADMIN_PORT: ${ADMIN_PORT:-3000}
+      INFRA_VICTORIA_LOGS_HOST: ${INFRA_VICTORIA_LOGS_HOST:-victoria-logs}
+      INFRA_VICTORIA_LOGS_PORT: ${INFRA_VICTORIA_LOGS_PORT:-9428}
+      INFRA_NATS_HOST: ${INFRA_NATS_HOST:-nats}
+      INFRA_NATS_PORT: ${INFRA_NATS_PORT:-4222}
     ports:
       - "${ADMIN_PORT:-3000}:${ADMIN_PORT:-3000}"
     networks:

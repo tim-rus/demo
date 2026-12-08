@@ -14,7 +14,7 @@ description: File layout, project names, network topology, and naming rules for 
 
 Both files currently live directly in `./infra/`, next to `./infra/docker` (service images) and `./infra/configs` (reserved).
 
-Both files contain the `hello` placeholder, `compose.yaml` also contains `admin` service. Real services are added as systems are built.
+Both files contain `hello`, VictoriaLogs, Vector, and NATS services. Prod also contains `admin`; dev runs admin on the host through `task dev:admin`.
 
 ## Project names
 
@@ -158,6 +158,10 @@ services:
     volumes:
       - ./data/bench-db:/var/lib/postgresql/data
 ```
+
+Infrastructure bind mounts resolve from `infra/` to the repository root: VictoriaLogs uses `../data/logs`, Vector checkpoints use `../data/vector`, and NATS JetStream uses `../data/nats`.
+
+Vector reads Docker logs from the current Compose project through `/var/run/docker.sock`. Dev also reads `../logs/*`; prod does not mount the logs directory. Its API listens privately at `vector:8686` and has no published host port. Docker socket access grants broad control over the daemon, so treat Vector as highly privileged.
 
 ## Ports
 
