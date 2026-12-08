@@ -127,3 +127,18 @@ services:
       - monitor
       - bench
       - generator
+
+  ui:
+    build:
+      context: ..
+      dockerfile: infra/docker/monitor.ui.Dockerfile
+      args:
+        VITE_MONITOR_UI_API_BASE_URL: ${VITE_MONITOR_UI_API_BASE_URL:-http://localhost:8080}
+    container_name: demo-monitor-ui
+    environment:
+      MONITOR_UI_HOST: 0.0.0.0
+      MONITOR_UI_PORT: ${MONITOR_UI_PORT:-3001}
+    ports:
+      - "127.0.0.1:${MONITOR_UI_PORT:-3001}:${MONITOR_UI_PORT:-3001}"
+    networks:
+      - monitor
