@@ -72,6 +72,27 @@ services:
     networks:
       - monitor
 
+  surrealdb:
+    image: surrealdb/surrealdb:v4.0.1
+    container_name: demo-dev-surrealdb
+    command:
+      - start
+      - --bind
+      - 0.0.0.0:${INFRA_SURREALDB_PORT:-8000}
+      - --user
+      - ${INFRA_SURREALDB_USER:-root}
+      - --pass
+      - ${INFRA_SURREALDB_PASSWORD:-change-me}
+      - surrealkv:/data/database.db
+    ports:
+      - "127.0.0.1:${INFRA_SURREALDB_PORT:-8000}:${INFRA_SURREALDB_PORT:-8000}"
+    volumes:
+      - ../data/surrealdb:/data
+    networks:
+      - monitor
+      - bench
+      - generator
+
   hello:
     image: alpine:3.25.0
     container_name: demo-hello
@@ -95,6 +116,11 @@ services:
       INFRA_VICTORIA_LOGS_PORT: ${INFRA_VICTORIA_LOGS_PORT:-9428}
       INFRA_NATS_HOST: ${INFRA_NATS_HOST:-nats}
       INFRA_NATS_PORT: ${INFRA_NATS_PORT:-4222}
+      INFRA_SURREALDB_URL: ${INFRA_SURREALDB_URL:-ws://surrealdb:8000}
+      INFRA_SURREALDB_NS: ${INFRA_SURREALDB_NS:-demo}
+      INFRA_SURREALDB_DB: ${INFRA_SURREALDB_DB:-demo}
+      INFRA_SURREALDB_USER: ${INFRA_SURREALDB_USER:-root}
+      INFRA_SURREALDB_PASSWORD: ${INFRA_SURREALDB_PASSWORD:-change-me}
     ports:
       - "${ADMIN_PORT:-3000}:${ADMIN_PORT:-3000}"
     networks:

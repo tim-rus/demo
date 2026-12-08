@@ -14,7 +14,7 @@ description: File layout, project names, network topology, and naming rules for 
 
 Both files currently live directly in `./infra/`, next to `./infra/docker` (service images) and `./infra/configs` (reserved).
 
-Both files contain `hello`, VictoriaLogs, Vector, and NATS services. Prod also contains `admin`; dev runs admin on the host through `task dev:admin`.
+Both files contain `hello`, VictoriaLogs, Vector, NATS, and SurrealDB services. Prod also contains `admin`; dev runs admin on the host through `task dev:admin`.
 
 ## Project names
 
@@ -159,7 +159,9 @@ services:
       - ./data/bench-db:/var/lib/postgresql/data
 ```
 
-Infrastructure bind mounts resolve from `infra/` to the repository root: VictoriaLogs uses `../data/logs`, Vector checkpoints use `../data/vector`, and NATS JetStream uses `../data/nats`.
+Infrastructure bind mounts resolve from `infra/` to the repository root: VictoriaLogs uses `../data/logs`, Vector checkpoints use `../data/vector`, NATS JetStream uses `../data/nats`, and SurrealDB uses `../data/surrealdb`.
+
+SurrealDB listens on port `INFRA_SURREALDB_PORT`, publishes that port to the host, and joins `monitor`. It uses SurrealKV storage. Its root credentials come from `INFRA_SURREALDB_USER` and `INFRA_SURREALDB_PASSWORD`; its data persists under `./data/surrealdb`. The container runs as UID `65532`; on Linux, make the bind-mounted directory writable by that UID before first start, for example with `sudo chown 65532 ./data/surrealdb`.
 
 Vector reads Docker logs from the current Compose project through `/var/run/docker.sock`. Dev also reads `../logs/*`; prod does not mount the logs directory. Its API listens privately at `vector:8686` and has no published host port. Docker socket access grants broad control over the daemon, so treat Vector as highly privileged.
 

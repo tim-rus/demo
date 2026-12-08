@@ -68,6 +68,7 @@ services:
 - `./data` is bind-mounted into containers; it holds persistent state.
 - `./logs` receives dev log streams from Taskfile tasks via `tee`.
 - `./data/logs`, `./data/vector`, and `./data/nats` persist VictoriaLogs, Vector, and NATS data respectively.
+- `./data/surrealdb` persists SurrealDB data.
 - `./infra/configs` holds config files mounted into services, including Vector's pipeline.
 - `./infra/docker` holds service images, such as `admin.Dockerfile`.
 
@@ -86,11 +87,16 @@ Vector parses JSON lines, uses logger `time` and `msg` as `timestamp` and `messa
 | `INFRA_VECTOR_PORT` | dev/prod | `8686` | callers | Private Vector API port. |
 | `INFRA_NATS_HOST` | dev/prod | `nats` in Compose; `localhost` for host-run dev apps | admin | NATS client address. |
 | `INFRA_NATS_PORT` | dev/prod | `4222` | NATS, admin | NATS client listener and published port. |
+| `INFRA_SURREALDB_URL` | dev/prod | `ws://surrealdb:8000` in `.env.example`; host-run apps use `ws://localhost:8000` | callers | SurrealDB connection URL. Compose apps use service DNS. |
+| `INFRA_SURREALDB_NS` | dev/prod | `demo` | callers | SurrealDB namespace. |
+| `INFRA_SURREALDB_DB` | dev/prod | `demo` | callers | SurrealDB database. |
+| `INFRA_SURREALDB_USER` | dev/prod | `root` | SurrealDB, callers | SurrealDB root username. |
+| `INFRA_SURREALDB_PASSWORD` | dev/prod | `change-me` | SurrealDB, callers | SurrealDB root password. Set a private value in local runtime env files. |
 | `BENCH_API_HOST` | dev | `localhost` | generator | Bench API host. |
 | `BENCH_API_PORT` | dev | `8080` | generator | Bench API port. |
 | `BENCH_API_LOG_LEVEL` | dev | `info` | bench api | Pino log level. |
 
-When running an app directly on the host in dev mode, set `INFRA_VICTORIA_LOGS_HOST=localhost` and `INFRA_NATS_HOST=localhost`; Compose service DNS names only resolve inside Docker networks.
+When running an app directly on the host in dev mode, set `INFRA_VICTORIA_LOGS_HOST=localhost`, `INFRA_NATS_HOST=localhost`, and `INFRA_SURREALDB_URL=ws://localhost:8000`; Compose service DNS names only resolve inside Docker networks.
 
 ## Rules summary
 

@@ -73,6 +73,27 @@ services:
     networks:
       - monitor
 
+  surrealdb:
+    image: surrealdb/surrealdb:v4.0.1
+    container_name: demo-dev-surrealdb
+    command:
+      - start
+      - --bind
+      - 0.0.0.0:${INFRA_SURREALDB_PORT:-8000}
+      - --user
+      - ${INFRA_SURREALDB_USER:-root}
+      - --pass
+      - ${INFRA_SURREALDB_PASSWORD:-change-me}
+      - surrealkv:/data/database.db
+    ports:
+      - "127.0.0.1:${INFRA_SURREALDB_PORT:-8000}:${INFRA_SURREALDB_PORT:-8000}"
+    volumes:
+      - ../data/surrealdb:/data
+    networks:
+      - monitor
+      - bench
+      - generator
+
   hello:
     image: alpine:3.25.0
     container_name: demo-dev-hello
