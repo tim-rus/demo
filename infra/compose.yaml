@@ -33,7 +33,7 @@ services:
       - -storageDataPath=/victoria-logs-data
       - -httpListenAddr=:${INFRA_VICTORIA_LOGS_PORT:-9428}
     ports:
-      - "${INFRA_VICTORIA_LOGS_PORT:-9428}:${INFRA_VICTORIA_LOGS_PORT:-9428}"
+      - "127.0.0.1:${INFRA_VICTORIA_LOGS_PORT:-9428}:${INFRA_VICTORIA_LOGS_PORT:-9428}"
     volumes:
       - ../data/logs:/victoria-logs-data
     networks:
@@ -66,7 +66,7 @@ services:
       - --port
       - ${INFRA_NATS_PORT:-4222}
     ports:
-      - "${INFRA_NATS_PORT:-4222}:${INFRA_NATS_PORT:-4222}"
+      - "127.0.0.1:${INFRA_NATS_PORT:-4222}:${INFRA_NATS_PORT:-4222}"
     volumes:
       - ../data/nats:/data
     networks:
@@ -122,7 +122,7 @@ services:
       INFRA_SURREALDB_USER: ${INFRA_SURREALDB_USER:-root}
       INFRA_SURREALDB_PASSWORD: ${INFRA_SURREALDB_PASSWORD:-change-me}
     ports:
-      - "${ADMIN_PORT:-3000}:${ADMIN_PORT:-3000}"
+      - "127.0.0.1:${ADMIN_PORT:-3000}:${ADMIN_PORT:-3000}"
     networks:
       - monitor
       - bench

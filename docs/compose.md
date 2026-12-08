@@ -168,6 +168,7 @@ Vector reads Docker logs from the current Compose project through `/var/run/dock
 ## Ports
 
 Host and container ports come from the same env var, so compose and app config stay in sync.
+Published ports bind to host loopback (`127.0.0.1`) so Docker does not expose them directly on public interfaces and bypass the host firewall.
 
 ```yaml
 services:
