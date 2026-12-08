@@ -69,13 +69,17 @@ docker compose --env-file .env -f ./infra/compose.yaml down --remove-orphans
 
 ### `proto`
 
-Generates TypeScript from `contracts/proto` into `admin/gen` and logs to `./logs/proto.jsonl`:
-
-```bash
-cd ./contracts && buf generate
-```
+Generates all proto-code.  
 
 Run it after any proto change; commit the generated files.
+
+### `proto:admin`
+
+Generates TypeScript from `contracts/proto` into `admin/gen` using `contracts/buf.admin.gen.yaml`:
+
+```bash
+cd ./contracts && buf generate --template buf.admin.gen.yaml
+```
 
 ## Env files
 

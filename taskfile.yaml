@@ -72,5 +72,9 @@ tasks:
 
   proto:
     desc: "Generates proto code"
+    deps: [proto:admin]
+
+  proto:admin:
+    desc: "Generates proto code"
     dir: ./contracts
-    cmd: mkdir -p ../logs && buf generate 2>&1 | tee ../logs/proto.jsonl
+    cmd: buf generate --template buf.admin.gen.yaml
