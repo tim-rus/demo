@@ -71,7 +71,7 @@ services:
 - `./infra/configs` holds config files mounted into services, including Vector's pipeline.
 - `./infra/docker` holds service images, such as `admin.Dockerfile`.
 
-Vector parses JSON lines, normalizes `timestamp`, `service`, `level`, and `message`, preserves other fields, and drops malformed lines. Prod collects Docker logs from its Compose project; dev also reads `./logs/*`. Vector needs `/var/run/docker.sock`; socket access grants broad Docker daemon control, so do not expose this collector to untrusted workloads.
+Vector parses JSON lines, uses logger `time` and `msg` as `timestamp` and `message`, normalizes `service`, `level`, and `message`, preserves other fields, and drops malformed lines. Vector's own internal logs bypass JSON parsing. Prod collects Docker logs from its Compose project; dev also reads `./logs/*`. Vector needs `/var/run/docker.sock`; socket access grants broad Docker daemon control, so do not expose this collector to untrusted workloads.
 
 ## Variables
 

@@ -14,6 +14,8 @@ sources:
     include:
       - /logs/*
     read_from: beginning
+  vector_logs:
+    type: internal_logs
 
 transforms:
   normalize_logs:
@@ -21,13 +23,30 @@ transforms:
     inputs:
       - docker_logs
       - dev_logs
-    drop_on_error: true
+    drop_on_abort: true
     source: |
-      parsed = object!(parse_json!(.message))
+      parsed, err = parse_json(.message)
+      if err != null || !is_object(parsed) { abort }
       . = merge!(object!(.), parsed)
-      if !exists(.service) {
-        .service = if exists(.container_name) { .container_name } else if exists(.file) { .file } else { "unknown" }
+      if exists(.file) {
+        .service = replace!(split!(.file, "/")[-1], r'\.jsonl$', "")
+      } else if !exists(.service) {
+        .service = if exists(.container_name) { .container_name } else { "unknown" }
       }
+      if !exists(.container_name) { .container_name = "unknown" }
+      if exists(.hostname) { .host = .hostname } else if !exists(.host) { .host = get_hostname!() }
+      if !exists(.level) { .level = "info" }
+      if exists(.time) { .timestamp = .time } else if !exists(.timestamp) { .timestamp = now() }
+      if exists(.msg) { .message = to_string!(.msg) } else if exists(.message) { .message = to_string!(.message) } else { .message = "" }
+
+  normalize_vector_logs:
+    type: remap
+    inputs:
+      - vector_logs
+    source: |
+      .service = "vector"
+      .container_name = "vector"
+      .host = get_hostname!()
       if !exists(.level) { .level = "info" }
       if !exists(.timestamp) { .timestamp = now() }
       if exists(.message) { .message = to_string!(.message) } else { .message = "" }
@@ -37,12 +56,14 @@ sinks:
     type: elasticsearch
     inputs:
       - normalize_logs
+      - normalize_vector_logs
     endpoints:
       - http://victoria-logs:${INFRA_VICTORIA_LOGS_PORT}/insert/elasticsearch/
     api_version: v8
     query:
       _time_field: timestamp
       _msg_field: message
+      _stream_fields: service,container_name,host
     healthcheck:
       enabled: false
     bulk:
