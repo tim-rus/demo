@@ -1,0 +1,14 @@
+server.modules = (
+    "mod_rewrite",
+    "mod_accesslog"
+)
+server.document-root = "/var/www/localhost/htdocs"
+server.bind          = "__HOST__"
+server.port          = __PORT__
+server.indexfiles    = ("index.html")
+server.errorlog      = "/dev/stderr"
+accesslog.filename   = "/dev/stdout"
+include "/etc/lighttpd/mime-types.conf"
+
+# client-side routing: unknown paths fall back to the SPA entry point
+url.rewrite-if-not-file = ("^/(.*)$" => "/index.html")
