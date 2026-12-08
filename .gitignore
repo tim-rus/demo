@@ -6,6 +6,8 @@
 
 node_modules/
 
+/admin/gen
+
 .venv/
 __pycache__/
 *.py[cod]
