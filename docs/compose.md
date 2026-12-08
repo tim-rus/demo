@@ -179,6 +179,8 @@ services:
       - "${BENCH_DB_PORT}:5432"
 ```
 
+Services running locally in dev mode (`dev:*` tasks) are excluded from `compose.dev.yaml`.  
+
 Variable definitions: see [configs.md](./configs.md).
 
 ## Rules summary
