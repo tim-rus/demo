@@ -14,7 +14,7 @@ description: File layout, project names, network topology, and naming rules for 
 
 Both files currently live directly in `./infra/`, next to `./infra/docker` (service images) and `./infra/configs` (reserved).
 
-Both files contain the `hello` placeholder and the `admin` service. Real services are added as systems are built.
+Both files contain the `hello` placeholder, `compose.yaml` also contains `admin` service. Real services are added as systems are built.
 
 ## Project names
 
@@ -146,7 +146,7 @@ generator-runner    # prod
 generator-dev-runner # dev
 ```
 
-The standalone admin service keeps the plain name `admin` in both files. Containers follow the scheme: `demo-admin` / `demo-dev-admin`. The `hello` placeholder follows the same scheme (`demo-hello` / `demo-dev-hello`).
+The standalone admin service keeps the plain name `admin` in both files. Prod container - `demo-admin`. The `hello` placeholder follows the same scheme (`demo-hello` / `demo-dev-hello`).
 
 ## Mounts
 

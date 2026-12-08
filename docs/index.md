@@ -21,6 +21,7 @@ Docs in this folder are primarily for AI agents. `README.md` in the repo root is
 ## Quick map
 
 ```text
+./admin        admin's ui
 ./monitor      observability platform (UI, tracing, AI assistant)
 ./testbench    monitoring target (distributed request processing)
 ./generator    traffic generator

@@ -67,6 +67,7 @@ Monorepo with three systems, infrastructure, contracts, and dev artifacts:
 
 ```text
 ./
+  /admin        # admin's ui
   /monitor      # platform
   /testbench    # monitoring target
   /generator    # traffic generation

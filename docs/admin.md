@@ -1,11 +1,11 @@
 ---
 title: Admin Service
-description: Standalone admin UI, PingService contract, live SSE feed, and runtime wiring.
+description: Standalone admin UI.
 ---
 
 # Admin Service
 
-Standalone Next.js service at `./admin`. It serves the `Admin` home page with a live ping feed and the `admin.v1.PingService` Connect API.
+Standalone Next.js service at `./admin`. 
 
 ## Stack
 
@@ -27,7 +27,7 @@ admin/
   server/connect.ts                         PingService implementation
   gen/                                      generated, committed
 contracts/proto/admin/v1/admin.proto        contract
-contracts/buf.gen.yaml                      codegen config
+contracts/buf.admin.gen.yaml                codegen config
 infra/docker/admin.Dockerfile               runtime image
 ```
 
@@ -78,7 +78,7 @@ Dev logs land in `./logs/admin.jsonl` through the Taskfile `tee`. Compose uses t
 ## Running
 
 ```bash
-task proto        # regenerate admin/gen after changing the proto
+task proto:admin  # regenerate admin/gen after changing the proto
 task dev:admin    # host dev mode, logs to ./logs/admin.jsonl
 task test:admin   # ping hub tests
 ```
