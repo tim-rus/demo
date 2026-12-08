@@ -40,6 +40,12 @@ tasks:
     dotenv: ["../.env.dev"]
     cmd: mkdir -p ../logs && npm run --silent dev 2>&1 | tee ../logs/admin.jsonl
 
+  dev:monitor:ui:
+    desc: "Runs monitor ui in dev mode"
+    dir: ./monitor/ui
+    dotenv: ["../../.env.dev"]
+    cmd: mkdir -p ../../logs && npm run --silent dev 2>&1 | tee ../../logs/monitor-ui.jsonl
+
   # TESTS
 
   test:
